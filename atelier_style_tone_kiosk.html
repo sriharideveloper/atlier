@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ATELIER — Style &amp; Tone Kiosk</title>
+
+  <!-- Google Fonts: Inter (UI), Instrument Serif (Editorial Accent), JetBrains Mono (Colorimetry Telemetry) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-base: #F4F6F9;
+      --text-primary: #1D1D1F;
+      --text-secondary: #515154;
+      --text-tertiary: #86868B;
+
+      /* Multi-tiered Apple Liquid Glass Surfaces (Light) */
+      --glass-bg: rgba(255, 255, 255, 0.62);
+      --glass-bg-strong: rgba(255, 255, 255, 0.80);
+      --glass-bg-subtle: rgba(255, 255, 255, 0.42);
+      --glass-border: rgba(255, 255, 255, 0.74);
+      --glass-hairline: rgba(15, 23, 42, 0.07);
+      --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 20px 50px -15px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.03);
+      --glass-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 10px 28px -10px rgba(15, 23, 42, 0.06);
+
+      --accent: #1D1D1F;
+      --accent-text: #FFFFFF;
+      --pill-bg: rgba(118, 118, 128, 0.10);
+      --pill-hover: rgba(118, 118, 128, 0.16);
+      --pill-active-bg: #1D1D1F;
+      --pill-active-text: #FFFFFF;
+      --photo-canvas: #F0F1F4;
+      --emerald: #0E9F6E;
+      --emerald-soft: rgba(14, 159, 110, 0.12);
+      --amber: #D97706;
+      --rose: #E11D48;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg-base: #0D1017;
+      --text-primary: #F5F5F7;
+      --text-secondary: #A1A1A6;
+      --text-tertiary: #6E6E73;
+
+      /* Smoked Translucent Obsidian Glass (Dark) */
+      --glass-bg: rgba(28, 32, 42, 0.58);
+      --glass-bg-strong: rgba(34, 39, 51, 0.80);
+      --glass-bg-subtle: rgba(28, 32, 42, 0.38);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-hairline: rgba(255, 255, 255, 0.08);
+      --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 56px -14px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.30);
+      --glass-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 28px -10px rgba(0, 0, 0, 0.45);
+
+      --accent: #F5F5F7;
+      --accent-text: #111318;
+      --pill-bg: rgba(255, 255, 255, 0.08);
+      --pill-hover: rgba(255, 255, 255, 0.14);
+      --pill-active-bg: #F5F5F7;
+      --pill-active-text: #111318;
+      --photo-canvas: #161A24;
+      --emerald: #34D399;
+      --emerald-soft: rgba(52, 211, 153, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      letter-spacing: -0.012em;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+      transition: background-color 0.45s var(--spring), color 0.35s var(--spring);
+    }
+
+    .font-serif-editorial {
+      font-family: 'Instrument Serif', Georgia, serif;
+      letter-spacing: -0.01em;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .display-heading {
+      letter-spacing: -0.028em;
+    }
+
+    /* Soft Luminous Cupertino Wallpaper Mesh */
+    .ambient-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      background: linear-gradient(135deg, #F4F6F9 0%, #F7F4EF 52%, #E8EFF7 100%);
+      transition: background 0.5s ease;
+    }
+
+    html[data-theme="dark"] .ambient-mesh {
+      background: linear-gradient(135deg, #0D1017 0%, #121620 50%, #151923 100%);
+    }
+
+    .mesh-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(110px);
+      will-change: transform;
+      animation: meshFloat 28s ease-in-out infinite alternate;
+    }
+
+    .mesh-orb-1 {
+      width: 60vw; height: 60vw; top: -22vw; left: -12vw;
+      background: radial-gradient(circle, rgba(236, 224, 210, 0.78) 0%, rgba(236, 224, 210, 0) 70%);
+    }
+
+    .mesh-orb-2 {
+      width: 55vw; height: 55vw; top: 8vh; right: -16vw;
+      background: radial-gradient(circle, rgba(214, 228, 246, 0.72) 0%, rgba(214, 228, 246, 0) 70%);
+      animation-delay: -10s;
+    }
+
+    .mesh-orb-3 {
+      width: 52vw; height: 52vw; bottom: -22vw; left: 22vw;
+      background: radial-gradient(circle, rgba(242, 236, 226, 0.74) 0%, rgba(242, 236, 226, 0) 70%);
+      animation-delay: -18s;
+    }
+
+    html[data-theme="dark"] .mesh-orb-1 {
+      background: radial-gradient(circle, rgba(54, 65, 86, 0.34) 0%, rgba(54, 65, 86, 0) 70%);
+    }
+    html[data-theme="dark"] .mesh-orb-2 {
+      background: radial-gradient(circle, rgba(44, 58, 78, 0.30) 0%, rgba(44, 58, 78, 0) 70%);
+    }
+    html[data-theme="dark"] .mesh-orb-3 {
+      background: radial-gradient(circle, rgba(64, 58, 52, 0.24) 0%, rgba(64, 58, 52, 0) 70%);
+    }
+
+    @keyframes meshFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(3.5vw, 2.5vh, 0) scale(1.07); }
+    }
+
+    /* Multi-Tiered Liquid Glass Surfaces */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(42px) saturate(200%);
+      -webkit-backdrop-filter: blur(42px) saturate(200%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .glass-subtle {
+      background: var(--glass-bg-subtle);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    /* Tactile Buttons & Pills */
+    .ios-pill {
+      background: var(--pill-bg);
+      color: var(--text-primary);
+      transition: background-color 0.22s var(--spring), transform 0.18s var(--spring), color 0.2s ease;
+    }
+
+    .ios-pill:hover { background: var(--pill-hover); }
+    .ios-pill:active { transform: scale(0.975); }
+
+    .ios-pill.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.18);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      transition: transform 0.2s var(--spring), opacity 0.2s ease, box-shadow 0.25s var(--spring);
+    }
+
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.975); }
+
+    /* Sliding Frosted Highlight for Segmented Control */
+    .segmented-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--glass-hairline);
+    }
+
+    .segmented-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 3);
+      border-radius: 999px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.42s var(--spring);
+      pointer-events: none;
+    }
+
+    html[data-theme="dark"] .segmented-indicator {
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* Stage Transitions */
+    .stage-panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .stage-panel.active {
+      display: block;
+      animation: stageIn 0.44s var(--spring) forwards;
+    }
+
+    @keyframes stageIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modal & Drawer Spring Animations */
+    .modal-sheet {
+      animation: sheetPop 0.36s var(--spring) forwards;
+    }
+
+    @keyframes sheetPop {
+      from { opacity: 0; transform: scale(0.95) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .drawer-sheet {
+      animation: drawerSlide 0.38s var(--spring) forwards;
+    }
+
+    @keyframes drawerSlide {
+      from { opacity: 0; transform: translateX(36px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Photo Shimmer & Smooth Reveal */
+    .photo-frame {
+      background-color: var(--photo-canvas);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .photo-frame img {
+      opacity: 0;
+      transition: opacity 0.4s ease, transform 0.55s var(--spring);
+    }
+
+    .photo-frame img.loaded { opacity: 1; }
+
+    .shimmer::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.45) 50%, transparent 100%);
+      transform: translateX(-100%);
+      animation: shimmerMove 1.4s infinite;
+    }
+
+    html[data-theme="dark"] .shimmer::before {
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%);
+    }
+
+    @keyframes shimmerMove {
+      100% { transform: translateX(100%); }
+    }
+
+    /* Face ID Mirror Video */
+    .mirror-video { transform: scaleX(-1); }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(134, 134, 139, 0.32); border-radius: 999px; }
+
+    /* Print Styles for Fitting Room Pass */
+    @media print {
+      body * { visibility: hidden; }
+      #wallet-pass-printable, #wallet-pass-printable * { visibility: visible; }
+      #wallet-pass-printable {
+        position: fixed;
+        inset: 0;
+        background: #FFFFFF !important;
+        color: #1D1D1F !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body class="pb-12">
+
+  <!-- Soft Luminous Cupertino Wallpaper Mesh -->
+  <div class="ambient-mesh" aria-hidden="true">
+    <div class="mesh-orb mesh-orb-1"></div>
+    <div class="mesh-orb mesh-orb-2"></div>
+    <div class="mesh-orb mesh-orb-3"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING TOP LIQUID GLASS BAR                                         -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3 pb-2">
+    <div class="max-w-[1380px] mx-auto glass rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 sm:gap-4">
+
+      <!-- 1. Minimal ATELIER Brand Mark + Live Store Status -->
+      <button onclick="switchStage(0)" class="flex items-center gap-3 pl-2 pr-1 text-left focus:outline-none shrink-0">
+        <span class="font-serif-editorial text-2xl sm:text-[26px] leading-none tracking-tight">ATELIER</span>
+        <span class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full glass-subtle text-[11px] font-medium text-[var(--text-secondary)]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--emerald)]"></span>
+          Store 04 · Offline-Ready
+        </span>
+      </button>
+
+      <!-- 2. Centered 3-Stage Apple Segmented Pill Navigation -->
+      <nav aria-label="Kiosk Stages" class="hidden md:block w-full max-w-[490px]">
+        <div class="segmented-track">
+          <div id="seg-indicator" class="segmented-indicator"></div>
+          <button onclick="switchStage(0)" id="nav-stage-0" class="relative z-10 h-10 px-3 rounded-full text-xs lg:text-[13px] font-medium transition-colors whitespace-nowrap">
+            1. Scan &amp; Profile
+          </button>
+          <button onclick="switchStage(1)" id="nav-stage-1" class="relative z-10 h-10 px-3 rounded-full text-xs lg:text-[13px] font-medium transition-colors whitespace-nowrap text-[var(--text-secondary)]">
+            2. Curated Rack
+          </button>
+          <button onclick="switchStage(2)" id="nav-stage-2" class="relative z-10 h-10 px-3 rounded-full text-xs lg:text-[13px] font-medium transition-colors whitespace-nowrap text-[var(--text-secondary)]">
+            3. Outfit Studio
+          </button>
+        </div>
+      </nav>
+
+      <!-- 3. Right Utility Cluster -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Fitting Bag Pill -->
+        <button onclick="openBagDrawer()" class="h-11 px-3.5 rounded-full ios-pill flex items-center gap-2 text-xs font-medium" aria-label="Open Fitting Bag">
+          <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l-1 13H7L6 7zm3 0V5a3 3 0 016 0v2"/>
+          </svg>
+          <span class="hidden sm:inline">Fitting Bag</span>
+          <span id="bag-count-badge" class="font-mono-tech px-1.5 py-0.5 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-[11px] font-semibold leading-none">0</span>
+        </button>
+
+        <!-- API Feeds Button -->
+        <button onclick="openApiModal()" title="Catalog Feeds & API" class="w-11 h-11 rounded-full ios-pill flex items-center justify-center" aria-label="Catalog Feeds">
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16M8 7v.01M16 12v.01M10 17v.01"/>
+          </svg>
+        </button>
+
+        <!-- Voice Guide Toggle -->
+        <button onclick="toggleVoice()" title="Voice Guide" class="w-11 h-11 rounded-full ios-pill flex items-center justify-center" aria-label="Toggle Voice Guide">
+          <svg id="icon-voice-off" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5zM22 9l-6 6M16 9l6 6"/>
+          </svg>
+          <svg id="icon-voice-on" class="w-[18px] h-[18px] hidden text-[var(--emerald)]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+          </svg>
+        </button>
+
+        <!-- Light / Dark Toggle -->
+        <button onclick="toggleTheme()" title="Toggle Appearance" class="w-11 h-11 rounded-full ios-pill flex items-center justify-center" aria-label="Toggle Appearance">
+          <svg id="icon-sun" class="w-[18px] h-[18px] hidden" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+          </svg>
+          <svg id="icon-moon" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+
+        <!-- New Session Reset -->
+        <button onclick="resetSession()" title="New Session" class="w-11 h-11 rounded-full ios-pill flex items-center justify-center" aria-label="New Session">
+          <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.64 18.36A9 9 0 0020 12M18.36 5.64A9 9 0 004 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Narrow Tablet 3-Stage Segmented Bar -->
+    <div class="md:hidden max-w-[520px] mx-auto mt-2">
+      <div class="glass rounded-full p-1">
+        <div class="segmented-track">
+          <div id="seg-indicator-mobile" class="segmented-indicator"></div>
+          <button onclick="switchStage(0)" id="nav-m-0" class="relative z-10 h-10 px-2 rounded-full text-[11px] font-medium whitespace-nowrap">1. Scan</button>
+          <button onclick="switchStage(1)" id="nav-m-1" class="relative z-10 h-10 px-2 rounded-full text-[11px] font-medium whitespace-nowrap text-[var(--text-secondary)]">2. Rack</button>
+          <button onclick="switchStage(2)" id="nav-m-2" class="relative z-10 h-10 px-2 rounded-full text-[11px] font-medium whitespace-nowrap text-[var(--text-secondary)]">3. Studio</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating Apple Glass Toast -->
+  <div id="toast-root" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN STAGE CONTAINER                                                  -->
+  <!-- ===================================================================== -->
+  <main class="max-w-[1380px] mx-auto px-3 sm:px-6 pt-4">
+
+    <!-- =================================================================== -->
+    <!-- STAGE 1: SCAN & PROFILE (Unified Mirror + Streamlined Intake)       -->
+    <!-- =================================================================== -->
+    <section id="stage-0" class="stage-panel active">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT COLUMN: FACE ID STYLE LIVE COLORIMETRY MIRROR -->
+        <div class="lg:col-span-6 glass rounded-[28px] p-4 sm:p-6 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-tertiary)]">On-Device Colorimetry</p>
+              <h1 class="display-heading text-2xl sm:text-[28px] font-semibold mt-0.5">Live Tone Mirror</h1>
+              <p id="vision-engine-status" class="text-xs text-[var(--text-secondary)] mt-0.5">Preparing local MediaPipe Face Landmarker…</p>
+            </div>
+            <!-- Auto Gray-World White Balance Toggle -->
+            <button id="btn-wb-toggle" onclick="toggleWhiteBalance()" class="h-9 px-3 rounded-full ios-pill active text-[11px] font-medium flex items-center gap-1.5 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-[var(--emerald)]"></span>
+              Auto WB
+            </button>
+          </div>
+
+          <!-- Rounded Glass Mirror Viewport -->
+          <div class="relative w-full aspect-[4/3] rounded-[24px] overflow-hidden bg-[#10131A] flex items-center justify-center shadow-inner">
+            <video id="mirror-video" autoplay playsinline muted class="w-full h-full object-cover mirror-video hidden"></video>
+            <img id="mirror-upload" alt="Uploaded portrait" class="w-full h-full object-cover hidden" />
+            <canvas id="mirror-overlay" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+            <!-- Real-Time Lighting Quality Telemetry HUD (Top Pills) -->
+            <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-1.5 z-10 pointer-events-none">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="hud-brightness" class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-medium border border-white/15">
+                  Brightness: Standby
+                </span>
+                <span id="hud-evenness" class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-medium border border-white/15">
+                  Evenness: —
+                </span>
+                <span id="hud-wb" class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-medium border border-white/15">
+                  WB: Neutral
+                </span>
+              </div>
+            </div>
+
+            <!-- Countdown Overlay -->
+            <div id="mirror-countdown" class="hidden absolute inset-0 z-20 flex items-center justify-center bg-black/25 backdrop-blur-[2px]">
+              <span id="mirror-countdown-num" class="text-white text-7xl font-light tracking-tight">3</span>
+            </div>
+
+            <!-- Idle Camera Prompt -->
+            <div id="mirror-idle" class="text-center px-6 space-y-3 z-10 text-white/90">
+              <div class="w-14 h-14 mx-auto rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+                  <circle cx="12" cy="13" r="3.5"/>
+                </svg>
+              </div>
+              <p class="text-sm font-medium">Align your face within the oval focus ring</p>
+              <p class="text-xs text-white/60 max-w-xs mx-auto">
+                Samples 4 anatomical skin zones + brow contrast locally. Zero frames leave this device.
+              </p>
+            </div>
+          </div>
+
+          <!-- Primary & Secondary Mirror Controls -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="startCamera()" class="h-11 rounded-full btn-primary text-xs font-medium px-3 flex items-center justify-center gap-1.5">
+              Start Camera
+            </button>
+            <button id="btn-capture" onclick="captureTone(false)" disabled class="h-11 rounded-full glass-strong text-xs font-medium px-3 disabled:opacity-40 disabled:cursor-not-allowed">
+              Capture Tone
+            </button>
+            <button id="btn-capture-timer" onclick="captureTone(true)" disabled class="h-11 rounded-full ios-pill text-xs font-medium px-3 disabled:opacity-40 disabled:cursor-not-allowed">
+              3s Timer
+            </button>
+            <label class="h-11 rounded-full ios-pill text-xs font-medium px-3 flex items-center justify-center cursor-pointer">
+              Upload Photo
+              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+            </label>
+          </div>
+
+          <!-- 6 Realistic Skin Tone Calibration Presets (MST 1 - MST 10) -->
+          <div class="pt-3 border-t border-[var(--glass-hairline)] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-tertiary)]">Instant Calibration Presets (MST 1–10)</span>
+              <span class="text-[11px] text-[var(--text-tertiary)]">No camera required</span>
+            </div>
+            <div id="calibration-presets" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: STREAMLINED INTAKE & LIVE TONE DOSSIER -->
+        <div class="lg:col-span-6 space-y-5">
+
+          <!-- Smart Natural-Language Spotlight Bar + 1-Tap Intake Pills -->
+          <div class="glass rounded-[28px] p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="display-heading text-lg font-semibold">Style Preferences</h2>
+              <span id="intake-match-preview" class="font-mono-tech text-xs text-[var(--text-secondary)]">Syncing rack…</span>
+            </div>
+
+            <!-- Apple Spotlight-style Natural Language Input -->
+            <div class="glass-strong rounded-full p-1.5 pl-4 flex items-center gap-2.5 focus-within:ring-2 focus-within:ring-[var(--text-primary)]/20 transition-all">
+              <svg class="w-[18px] h-[18px] text-[var(--text-tertiary)] shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+              </svg>
+              <input id="nl-input" type="text"
+                placeholder="e.g. linen shirt for a warm evening dinner under $120"
+                oninput="parseNaturalQuery(this.value)"
+                class="w-full bg-transparent outline-none text-sm placeholder:text-[var(--text-tertiary)] py-2" />
+              <button id="btn-nl-clear" onclick="clearNaturalQuery()" class="hidden h-8 px-3 rounded-full ios-pill text-xs font-medium">Clear</button>
+            </div>
+
+            <!-- Parsed Live Intent Tags -->
+            <div id="parsed-tags" class="flex flex-wrap gap-1.5 empty:hidden"></div>
+
+            <!-- Compact 1-Tap Intake Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-tertiary)]">Department</div>
+                <div id="pills-department" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-tertiary)]">Fit</div>
+                <div id="pills-fit" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div class="space-y-1.5 sm:col-span-2">
+                <div class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-tertiary)]">Occasion</div>
+                <div id="pills-occasion" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div class="space-y-1.5 sm:col-span-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-tertiary)]">Max Budget</span>
+                  <span id="budget-label" class="font-mono-tech text-xs font-medium">Any</span>
+                </div>
+                <div id="pills-budget" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Colorimetry Bento Readout -->
+          <div class="glass rounded-[28px] p-5 sm:p-6 space-y-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-4">
+                <div id="dossier-swatch" class="w-16 h-16 rounded-[20px] border border-black/10 shadow-inner shrink-0 transition-colors" style="background:#D9B799"></div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span id="dossier-mst-badge" class="font-mono-tech text-[11px] font-medium px-2 py-0.5 rounded-full glass-subtle">MST 05</span>
+                    <span id="dossier-status" class="text-[11px] font-medium text-[var(--emerald)]">Calibrated</span>
+                  </div>
+                  <h3 id="dossier-season" class="font-serif-editorial text-3xl sm:text-[34px] leading-tight mt-0.5">Warm Autumn</h3>
+                  <p id="dossier-meta" class="text-xs text-[var(--text-secondary)]">Warm Olive · Medium Depth · Medium Contrast</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- JetBrains Mono Telemetry Strip -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="glass-subtle rounded-2xl p-3">
+                <div class="text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">CIELAB L*a*b*</div>
+                <div id="dossier-lab" class="font-mono-tech text-xs font-medium mt-1">68.4, 11.2, 22.1</div>
+              </div>
+              <div class="glass-subtle rounded-2xl p-3">
+                <div class="text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">ITA° Angle</div>
+                <div id="dossier-ita" class="font-mono-tech text-xs font-medium mt-1">39.8°</div>
+              </div>
+              <div class="glass-subtle rounded-2xl p-3">
+                <div class="text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">Contrast</div>
+                <div id="dossier-contrast" class="font-mono-tech text-xs font-medium mt-1">Medium</div>
+              </div>
+            </div>
+
+            <!-- 6 Interactive Power Colors (Click to filter Rack!) -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-tertiary)]">Recommended Power Colors</span>
+                <span class="text-[11px] text-[var(--text-tertiary)]">Tap a swatch to filter rack</span>
+              </div>
+              <div id="dossier-power-colors" class="grid grid-cols-6 gap-2"></div>
+            </div>
+
+            <!-- 3 Colors to Avoid -->
+            <div class="space-y-2 pt-1 border-t border-[var(--glass-hairline)]">
+              <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-tertiary)]">Colors to Avoid</span>
+              <div id="dossier-avoid-colors" class="grid grid-cols-3 gap-2"></div>
+            </div>
+
+            <!-- Primary CTA -->
+            <button onclick="switchStage(1)" class="w-full h-12 rounded-full btn-primary text-sm font-medium flex items-center justify-center gap-2">
+              <span id="cta-explore-label">Explore Curated Rack</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
+              </svg>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 2: CURATED RACK (100% Realistic Photography + ΔE2000 Ranking) -->
+    <!-- =================================================================== -->
+    <section id="stage-1" class="stage-panel space-y-5">
+      <!-- Glass Filter & Active Profile Header -->
+      <div class="glass rounded-[28px] p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div id="rack-skin-dot" class="w-11 h-11 rounded-2xl border border-black/10 shrink-0 shadow-inner" style="background:#D9B799"></div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="display-heading text-xl font-semibold">Curated Rack</h2>
+                <span id="rack-season-badge" class="font-serif-editorial text-lg px-3 py-0.5 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] leading-none">
+                  Warm Autumn
+                </span>
+                <button id="btn-clear-color-filter" onclick="clearPowerColorFilter()" class="hidden px-2.5 py-1 rounded-full ios-pill text-[11px] font-medium items-center gap-1.5">
+                  <span id="active-color-dot" class="w-2.5 h-2.5 rounded-full"></span>
+                  <span id="active-color-name">Color</span>
+                  <span>✕</span>
+                </button>
+              </div>
+              <p id="rack-count-meta" class="text-xs text-[var(--text-secondary)] mt-0.5">
+                Ranked by perceptual CIELAB ΔE2000 harmony
+              </p>
+            </div>
+          </div>
+
+          <!-- Search + Sort -->
+          <div class="flex items-center gap-2">
+            <div class="glass-subtle rounded-full px-3.5 h-11 flex items-center gap-2 flex-1 sm:w-60">
+              <svg class="w-4 h-4 text-[var(--text-tertiary)] shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+              </svg>
+              <input id="rack-search" type="text" placeholder="Search garments, brands…" oninput="renderRack()"
+                class="w-full bg-transparent outline-none text-xs sm:text-sm placeholder:text-[var(--text-tertiary)]" />
+            </div>
+            <select id="rack-sort" onchange="renderRack()"
+              class="glass-subtle rounded-full px-4 h-11 text-xs sm:text-sm outline-none cursor-pointer">
+              <option value="match">Best Tone Match</option>
+              <option value="price_asc">Price: Low–High</option>
+              <option value="rating">Top Rated</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Tabs -->
+        <div id="rack-category-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="rack-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 3: OUTFIT STUDIO & FITTING ROOM PASS                          -->
+    <!-- =================================================================== -->
+    <section id="stage-2" class="stage-panel space-y-5">
+
+      <!-- Studio Header + Visual Skin-to-Outfit Harmony Strip -->
+      <div class="glass rounded-[28px] p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-tertiary)]">Contextual Complete-Look Engine</p>
+            <h2 class="display-heading text-2xl sm:text-3xl font-semibold mt-0.5">Outfit Studio</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="shuffleLook()" class="h-11 px-4 rounded-full ios-pill text-xs sm:text-sm font-medium flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+              </svg>
+              Shuffle Look
+            </button>
+            <button onclick="saveCurrentLook()" class="h-11 px-4 rounded-full ios-pill text-xs sm:text-sm font-medium">
+              Save Look
+            </button>
+            <button onclick="openWalletPass('look')" class="h-11 px-5 rounded-full btn-primary text-xs sm:text-sm font-medium">
+              Reserve Fitting Room
+            </button>
+          </div>
+        </div>
+
+        <!-- Skin-to-Outfit Continuity Bar -->
+        <div class="glass-subtle rounded-[22px] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div id="studio-harmony-strip" class="flex items-center gap-3 flex-wrap"></div>
+          <div class="flex items-center gap-5 shrink-0 border-t lg:border-t-0 lg:border-l border-[var(--glass-hairline)] pt-3 lg:pt-0 lg:pl-5">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">Look Cohesion</div>
+              <div id="studio-cohesion-score" class="font-mono-tech text-2xl font-semibold text-[var(--emerald)]">96%</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">Color Theory</div>
+              <div id="studio-theory-tag" class="text-xs font-medium mt-1">Analogous Warm Harmony</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saved Looks Comparison Tray (up to 3 looks) -->
+        <div id="saved-looks-tray" class="hidden pt-2 border-t border-[var(--glass-hairline)] space-y-2">
+          <div class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-tertiary)]">Saved Looks (Tap to Load)</div>
+          <div id="saved-looks-list" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- 4-Piece Interactive Lookboard Grid -->
+      <div id="studio-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+
+      <!-- Bundle Pricing Footer -->
+      <div class="glass rounded-[28px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-[var(--emerald)]">Complete-Look Bundle · 10% In-Store Savings Applied</div>
+          <div class="flex items-baseline gap-3">
+            <span id="studio-final-total" class="text-2xl sm:text-3xl font-semibold">$0.00</span>
+            <span id="studio-orig-total" class="text-sm line-through text-[var(--text-tertiary)]">$0.00</span>
+            <span id="studio-savings" class="font-mono-tech text-xs font-medium text-[var(--emerald)]">Save $0.00</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button onclick="sendLookToBag()" class="h-12 px-5 rounded-full ios-pill text-sm font-medium">
+            Add All to Bag
+          </button>
+          <button onclick="openWalletPass('look')" class="h-12 px-7 rounded-full btn-primary text-sm font-medium">
+            Reserve Fitting Room
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- RICH APPLE-STYLE GLASS PRODUCT DETAIL POPUP (MODAL)                   -->
+  <!-- ===================================================================== -->
+  <div id="modal-product" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-md flex items-center justify-center p-3 sm:p-6" onclick="if(event.target===this) closeProductModal()">
+    <div class="modal-sheet glass-strong rounded-[32px] w-full max-w-[940px] max-h-[90vh] overflow-y-auto p-5 sm:p-7 relative">
+      <button onclick="closeProductModal()" aria-label="Close product details"
+        class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full ios-pill flex items-center justify-center text-sm font-medium">✕</button>
+
+      <div id="product-modal-body" class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FITTING BAG SLIDE-OVER GLASS DRAWER                                   -->
+  <!-- ===================================================================== -->
+  <div id="drawer-bag" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-sm flex justify-end" onclick="if(event.target===this) closeBagDrawer()">
+    <div class="drawer-sheet glass-strong w-full max-w-md h-full p-6 flex flex-col justify-between shadow-2xl">
+      <div class="flex items-center justify-between pb-4 border-b border-[var(--glass-hairline)]">
+        <div>
+          <h3 class="display-heading text-xl font-semibold">Fitting Bag</h3>
+          <p id="bag-drawer-subtitle" class="text-xs text-[var(--text-secondary)]">0 items selected</p>
+        </div>
+        <button onclick="closeBagDrawer()" class="w-10 h-10 rounded-full ios-pill flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <div id="bag-items-list" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+
+      <div class="pt-4 border-t border-[var(--glass-hairline)] space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-[var(--text-secondary)]">Estimated Subtotal</span>
+          <span id="bag-subtotal" class="text-xl font-semibold">$0.00</span>
+        </div>
+        <button onclick="openWalletPass('bag')" class="w-full h-12 rounded-full btn-primary text-sm font-medium">
+          Generate Fitting Room Pass
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- API FEEDS & CONNECTOR SHEET MODAL                                     -->
+  <!-- ===================================================================== -->
+  <div id="modal-api" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeApiModal()">
+    <div class="modal-sheet glass-strong rounded-[32px] w-full max-w-lg p-6 space-y-5 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="display-heading text-xl font-semibold">Catalog Feeds &amp; API</h3>
+          <p class="text-xs text-[var(--text-secondary)]">Active public feeds + optional free RapidAPI / Platzi connector</p>
+        </div>
+        <button onclick="closeApiModal()" class="w-9 h-9 rounded-full ios-pill flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="glass-subtle rounded-2xl p-3">
+          <div class="text-[11px] text-[var(--text-tertiary)]">DummyJSON</div>
+          <div id="api-count-dummy" class="font-mono-tech text-lg font-semibold mt-0.5">0</div>
+          <div class="text-[11px] text-[var(--emerald)]">Live</div>
+        </div>
+        <div class="glass-subtle rounded-2xl p-3">
+          <div class="text-[11px] text-[var(--text-tertiary)]">FakeStoreAPI</div>
+          <div id="api-count-fake" class="font-mono-tech text-lg font-semibold mt-0.5">0</div>
+          <div class="text-[11px] text-[var(--emerald)]">Live</div>
+        </div>
+        <div class="glass-subtle rounded-2xl p-3">
+          <div class="text-[11px] text-[var(--text-tertiary)]">Floor Rack</div>
+          <div id="api-count-floor" class="font-mono-tech text-lg font-semibold mt-0.5">18</div>
+          <div class="text-[11px] text-[var(--emerald)]">In-Store</div>
+        </div>
+      </div>
+
+      <!-- Optional Platzi Toggle -->
+      <div class="glass-subtle rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-semibold">Platzi Fake Store API</div>
+          <div class="text-[11px] text-[var(--text-secondary)]">Optional free public apparel feed</div>
+        </div>
+        <button id="btn-platzi-toggle" onclick="togglePlatziFeed()" class="h-9 px-4 rounded-full ios-pill text-xs font-medium">Off</button>
+      </div>
+
+      <!-- Optional RapidAPI -->
+      <div class="space-y-3 pt-2 border-t border-[var(--glass-hairline)]">
+        <div class="space-y-1">
+          <label class="text-xs font-medium text-[var(--text-secondary)]">Optional RapidAPI Endpoint URL</label>
+          <input id="api-custom-url" type="text" placeholder="https://asos2.p.rapidapi.com/products/v2/list?store=US&limit=16"
+            class="w-full glass-subtle rounded-xl px-3.5 py-2.5 text-xs sm:text-sm outline-none" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-medium text-[var(--text-secondary)]">X-RapidAPI-Key (Stored locally)</label>
+          <input id="api-custom-key" type="password" placeholder="Optional free tier key"
+            class="w-full glass-subtle rounded-xl px-3.5 py-2.5 text-xs sm:text-sm outline-none" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2">
+        <button onclick="closeApiModal()" class="h-10 px-5 rounded-full ios-pill text-xs font-medium">Close</button>
+        <button onclick="saveApiSettings()" class="h-10 px-6 rounded-full btn-primary text-xs font-medium">Save &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLE WALLET-STYLE FROSTED FITTING ROOM PASS MODAL                    -->
+  <!-- ===================================================================== -->
+  <div id="modal-wallet" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeWalletPass()">
+    <div id="wallet-pass-printable" class="modal-sheet w-full max-w-md rounded-[32px] overflow-hidden shadow-2xl bg-[#181B22] text-white border border-white/15">
+      <div class="px-6 pt-6 pb-5 bg-gradient-to-b from-white/10 to-transparent flex items-start justify-between">
+        <div>
+          <div class="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-white/60">ATELIER • STORE 04</div>
+          <div class="display-heading text-2xl font-semibold mt-1">Fitting Suite 04</div>
+          <div class="text-xs text-emerald-400 mt-0.5">Prep ETA ~2 mins</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] uppercase tracking-wider text-white/50">Season</div>
+          <div id="pass-season" class="font-serif-editorial text-xl text-white mt-0.5">Warm Autumn</div>
+        </div>
+      </div>
+
+      <div id="pass-items" class="px-6 pb-4 space-y-2 max-h-56 overflow-y-auto"></div>
+
+      <div class="border-t border-dashed border-white/20 mx-6 my-1"></div>
+
+      <div class="px-6 py-5 flex items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-[10px] uppercase tracking-wider text-white/55">Reserved Total</div>
+          <div id="pass-total" class="text-2xl font-semibold">$0.00</div>
+          <div id="pass-code" class="font-mono-tech text-xs text-white/55">ATL-000000</div>
+        </div>
+        <div class="bg-white p-2 rounded-2xl shrink-0">
+          <canvas id="pass-qr" width="96" height="96"></canvas>
+        </div>
+      </div>
+
+      <div class="px-6 pb-6 flex items-center gap-2 print:hidden">
+        <button onclick="window.print()" class="flex-1 h-11 rounded-full bg-white/12 hover:bg-white/20 text-xs font-medium transition-colors">Print Ticket</button>
+        <button onclick="sendPassToBag()" class="flex-1 h-11 rounded-full bg-white/12 hover:bg-white/20 text-xs font-medium transition-colors">Send to Bag</button>
+        <button onclick="closeWalletPass()" class="h-11 px-5 rounded-full bg-white text-black text-xs font-semibold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VANILLA JAVASCRIPT APPLICATION ENGINE                                 -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * ATELIER — Style & Tone Kiosk
+     * Single-file production Vanilla JS engine:
+     * - 12-Season Colorimetry (Linear sRGB -> CIE XYZ D65 -> CIELAB -> ITA° -> MST 1-10)
+     * - Perceptual CIELAB ΔE2000 Ranking
+     * - Local MediaPipe Face Landmarker + Multi-Zone YCbCr/HSV Fallback + Glare/Shadow Trimming
+     * - Live DummyJSON + FakeStoreAPI + 18 Curated Realistic Floor Rack Staples
+     * - Rich Apple Liquid Glass Product Popups + Contextual 4-Piece Outfit Studio
+     */
+
+    const state = {
+      stage: 0,
+      theme: 'light',
+      voiceOn: false,
+      autoWB: true,
+      platziEnabled: false,
+      prefs: {
+        department: 'All',
+        occasion: 'Smart Casual',
+        fit: 'Tailored',
+        budget: 0, // 0 = Any
+        query: '',
+        powerColorHex: null,
+        powerColorName: null,
+      },
+      tone: null,
+      catalog: [],
+      verifiedPhotos: [],
+      rackCategory: 'all',
+      bag: [],
+      look: { anchorId: null, slots: [] },
+      savedLooks: [],
+      activePassItems: [],
+      vision: {
+        mode: 'standby',
+        landmarker: null,
+        stream: null,
+        running: false,
+        rafId: null,
+      },
+    };
+
+    const MONK_SCALE = [
+      { id: 1, hex: '#F6EDE4', rgb: [246, 237, 228] },
+      { id: 2, hex: '#F3E7DB', rgb: [243, 231, 219] },
+      { id: 3, hex: '#F7EAD0', rgb: [247, 234, 208] },
+      { id: 4, hex: '#EADABA', rgb: [234, 218, 186] },
+      { id: 5, hex: '#D7BD96', rgb: [215, 189, 150] },
+      { id: 6, hex: '#A07E56', rgb: [160, 126, 86] },
+      { id: 7, hex: '#825C43', rgb: [130, 92, 67] },
+      { id: 8, hex: '#604134', rgb: [96, 65, 52] },
+      { id: 9, hex: '#3A312A', rgb: [58, 49, 42] },
+      { id: 10, hex: '#292420', rgb: [41, 36, 32] },
+    ];
+
+    const CALIBRATION_PRESETS = [
+      { id: 'p1', label: 'Porcelain Cool', mst: 'MST 01', rgb: [244, 226, 216], hairL: 48 },
+      { id: 'p2', label: 'Ivory Neutral', mst: 'MST 03', rgb: [234, 206, 184], hairL: 34 },
+      { id: 'p3', label: 'Golden Olive', mst: 'MST 05', rgb: [210, 174, 138], hairL: 22 },
+      { id: 'p4', label: 'Warm Caramel', mst: 'MST 07', rgb: [152, 108, 78], hairL: 16 },
+      { id: 'p5', label: 'Rich Espresso', mst: 'MST 09', rgb: [92, 62, 48], hairL: 12 },
+      { id: 'p6', label: 'Deep Cool Ebony', mst: 'MST 10', rgb: [62, 46, 42], hairL: 10 },
+    ];
+
+    /* 12-Season Color Analysis Palettes (6 Power Colors + 3 Avoid Colors with rationale) */
+    const SEASONS_12 = {
+      'Light Spring': {
+        power: [
+          { name: 'Warm Ivory', hex: '#F4EFE4' }, { name: 'Soft Camel', hex: '#CBB18D' },
+          { name: 'Sage Mint', hex: '#89A894' }, { name: 'Sky Blue', hex: '#7FA6C4' },
+          { name: 'Warm Coral', hex: '#D97B66' }, { name: 'Light Navy', hex: '#3B4D6B' },
+        ],
+        avoid: [
+          { name: 'Stark Black', hex: '#0B0B0D', why: 'Overpowers delicate light-spring clarity.' },
+          { name: 'Dark Burgundy', hex: '#4B1622', why: 'Creates harsh shadow contrast.' },
+          { name: 'Ash Charcoal', hex: '#54585F', why: 'Dulls warm golden radiance.' },
+        ],
+      },
+      'True Spring': {
+        power: [
+          { name: 'Cream', hex: '#F3EDE2' }, { name: 'Camel', hex: '#C19A6B' },
+          { name: 'Warm Navy', hex: '#23354F' }, { name: 'Leaf Green', hex: '#348358' },
+          { name: 'Terracotta', hex: '#C65D43' }, { name: 'Turquoise', hex: '#2A9395' },
+        ],
+        avoid: [
+          { name: 'Cool Ash', hex: '#8E9296', why: 'Clashes with warm golden undertones.' },
+          { name: 'Icy Lilac', hex: '#D8CBE8', why: 'Washes out natural warmth.' },
+          { name: 'Jet Black', hex: '#0A0A0C', why: 'Too severe against bright warm skin.' },
+        ],
+      },
+      'Bright Spring': {
+        power: [
+          { name: 'Crisp Ivory', hex: '#F7F5EE' }, { name: 'Cobalt', hex: '#1E50B5' },
+          { name: 'Emerald', hex: '#147A57' }, { name: 'Coral Red', hex: '#D94B3D' },
+          { name: 'Warm Slate', hex: '#44464A' }, { name: 'Sand', hex: '#C8B08E' },
+        ],
+        avoid: [
+          { name: 'Muted Taupe', hex: '#9A8F86', why: 'Too dusty for high-clarity skin.' },
+          { name: 'Dusty Rose', hex: '#B48890', why: 'Lacks the crispness needed.' },
+          { name: 'Olive Drab', hex: '#636646', why: 'Mutes vibrant undertones.' },
+        ],
+      },
+      'Light Summer': {
+        power: [
+          { name: 'Alabaster', hex: '#EFECE8' }, { name: 'Powder Blue', hex: '#7D9AB5' },
+          { name: 'Soft Sage', hex: '#889E93' }, { name: 'Dusty Rose', hex: '#B98791' },
+          { name: 'Pewter', hex: '#7E858E' }, { name: 'Soft Navy', hex: '#36465E' },
+        ],
+        avoid: [
+          { name: 'Bright Orange', hex: '#EA580C', why: 'Clashes strongly with cool undertones.' },
+          { name: 'Mustard', hex: '#C28A17', why: 'Adds sallow cast to cool skin.' },
+          { name: 'Stark Black', hex: '#09090B', why: 'Too heavy for light-summer softness.' },
+        ],
+      },
+      'True Summer': {
+        power: [
+          { name: 'Slate Blue', hex: '#546E8A' }, { name: 'Soft White', hex: '#F1F2F4' },
+          { name: 'Cool Navy', hex: '#26364D' }, { name: 'Muted Plum', hex: '#6B526E' },
+          { name: 'Eucalyptus', hex: '#6E8C82' }, { name: 'Cool Graphite', hex: '#4B5159' },
+        ],
+        avoid: [
+          { name: 'Warm Rust', hex: '#B44B28', why: 'Fights cool rosy undertones.' },
+          { name: 'Golden Camel', hex: '#C5975B', why: 'Too yellow for cool clarity.' },
+          { name: 'Neon Lime', hex: '#84CC16', why: 'Overwhelms refined cool tones.' },
+        ],
+      },
+      'Soft Summer': {
+        power: [
+          { name: 'Stone Taupe', hex: '#8F847D' }, { name: 'Slate Blue', hex: '#5B748F' },
+          { name: 'Sage', hex: '#7C9689' }, { name: 'Alabaster', hex: '#ECEAE6' },
+          { name: 'Soft Navy', hex: '#2C3B50' }, { name: 'Dusty Rose', hex: '#B47D86' },
+        ],
+        avoid: [
+          { name: 'Bright Orange', hex: '#F97316', why: 'Too saturated and warm.' },
+          { name: 'Jet Black', hex: '#09090B', why: 'Harsh against muted contrast.' },
+          { name: 'Acid Yellow', hex: '#EAB308', why: 'Disturbs soft tonal balance.' },
+        ],
+      },
+      'Soft Autumn': {
+        power: [
+          { name: 'Warm Taupe', hex: '#948374' }, { name: 'Olive Sage', hex: '#6E7F5E' },
+          { name: 'Ecru', hex: '#EAE2D3' }, { name: 'Soft Camel', hex: '#B58E63' },
+          { name: 'Muted Teal', hex: '#3B6666' }, { name: 'Warm Charcoal', hex: '#44413E' },
+        ],
+        avoid: [
+          { name: 'Icy Blue', hex: '#BAE6FD', why: 'Too cool and stark.' },
+          { name: 'Stark White', hex: '#FFFFFF', why: 'Creates abrupt contrast.' },
+          { name: 'Fuchsia', hex: '#D946EF', why: 'Overpowers earthy softness.' },
+        ],
+      },
+      'True Autumn': {
+        power: [
+          { name: 'Olive', hex: '#556B2F' }, { name: 'Espresso', hex: '#3E2723' },
+          { name: 'Camel', hex: '#B5895A' }, { name: 'Terracotta', hex: '#B85438' },
+          { name: 'Ecru', hex: '#EAE2D3' }, { name: 'Pine Teal', hex: '#1E524E' },
+        ],
+        avoid: [
+          { name: 'Icy Pink', hex: '#F4C6D7', why: 'Clashes with rich golden warmth.' },
+          { name: 'Cool Silver', hex: '#CBD5E1', why: 'Looks chalky against warm depth.' },
+          { name: 'Neon Cyan', hex: '#22D3EE', why: 'Artificial against earthy tones.' },
+        ],
+      },
+      'Deep Autumn': {
+        power: [
+          { name: 'Espresso', hex: '#3E2723' }, { name: 'Forest Olive', hex: '#425729' },
+          { name: 'Oxblood', hex: '#63222A' }, { name: 'Warm Charcoal', hex: '#363432' },
+          { name: 'Camel', hex: '#B5895A' }, { name: 'Ecru', hex: '#EAE2D3' },
+        ],
+        avoid: [
+          { name: 'Pastel Lilac', hex: '#DDD6FE', why: 'Washes out deep warm richness.' },
+          { name: 'Baby Blue', hex: '#BFDBFE', why: 'Too cool and pale.' },
+          { name: 'Stark White', hex: '#FFFFFF', why: 'Better replaced by warm ecru.' },
+        ],
+      },
+      'Deep Winter': {
+        power: [
+          { name: 'Obsidian', hex: '#16181D' }, { name: 'Crisp White', hex: '#F7F8FA' },
+          { name: 'Midnight Navy', hex: '#1B253B' }, { name: 'Emerald', hex: '#0F6B4A' },
+          { name: 'Ruby', hex: '#8F1D2C' }, { name: 'Graphite', hex: '#3B4048' },
+        ],
+        avoid: [
+          { name: 'Warm Beige', hex: '#D6C2A3', why: 'Mutes deep cool contrast.' },
+          { name: 'Mustard', hex: '#CA8A04', why: 'Clashes with cool depth.' },
+          { name: 'Dusty Peach', hex: '#E5A992', why: 'Lacks crispness.' },
+        ],
+      },
+      'True Winter': {
+        power: [
+          { name: 'Obsidian', hex: '#16181D' }, { name: 'Crisp White', hex: '#F7F8FA' },
+          { name: 'Cobalt', hex: '#1D4ED8' }, { name: 'Emerald', hex: '#0F6B4A' },
+          { name: 'Midnight Navy', hex: '#1B253B' }, { name: 'Graphite', hex: '#3B4048' },
+        ],
+        avoid: [
+          { name: 'Warm Camel', hex: '#C19A6B', why: 'Too golden for cool winter tones.' },
+          { name: 'Olive Khaki', hex: '#6B6E43', why: 'Dulls high-contrast clarity.' },
+          { name: 'Rust Orange', hex: '#C2410C', why: 'Conflicts with cool undertone.' },
+        ],
+      },
+      'Bright Winter': {
+        power: [
+          { name: 'Obsidian', hex: '#16181D' }, { name: 'Crisp White', hex: '#F7F8FA' },
+          { name: 'Royal Cobalt', hex: '#2563EB' }, { name: 'Emerald', hex: '#059669' },
+          { name: 'Crimson', hex: '#B91C1C' }, { name: 'Steel Slate', hex: '#475569' },
+        ],
+        avoid: [
+          { name: 'Muted Brown', hex: '#786254', why: 'Too muted for bright contrast.' },
+          { name: 'Warm Sand', hex: '#D6C3A5', why: 'Reduces crisp visual energy.' },
+          { name: 'Olive', hex: '#556B2F', why: 'Clashes with cool brightness.' },
+        ],
+      },
+    };
+
+    /* 18 Curated Realistic In-Store Floor Rack Staples (Verified Unsplash Photography) */
+    const FLOOR_RACK_STAPLES = [
+      { id: 'fl-1', title: 'Pleated Wool Tailored Trousers', brand: 'Atelier Studio', price: 145, rating: 4.8, slot: 'bottom', department: 'Menswear', colorName: 'Warm Charcoal', colorHex: '#3A3835', occasions: ['Formal / Event', 'Smart Casual'], fit: 'Tailored', rack: 'Floor 1 • Aisle A • Rack 02', image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-2', title: 'Selvedge Straight Indigo Denim', brand: 'Atelier Studio', price: 128, rating: 4.9, slot: 'bottom', department: 'All', colorName: 'Midnight Navy', colorHex: '#1E2A42', occasions: ['Everyday', 'Smart Casual'], fit: 'Relaxed', rack: 'Floor 1 • Aisle A • Rack 05', image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-3', title: 'Relaxed Linen Tapered Chinos', brand: 'Atelier Studio', price: 98, rating: 4.7, slot: 'bottom', department: 'Menswear', colorName: 'Sand', colorHex: '#C4AB89', occasions: ['Everyday', 'Resort / Travel', 'Smart Casual'], fit: 'Relaxed', rack: 'Floor 1 • Aisle B • Rack 01', image: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-4', title: 'High-Waist Wide Leg Ecru Trousers', brand: 'Atelier Studio', price: 135, rating: 4.8, slot: 'bottom', department: 'Womenswear', colorName: 'Ecru', colorHex: '#EAE2D3', occasions: ['Smart Casual', 'Formal / Event', 'Resort / Travel'], fit: 'Relaxed', rack: 'Floor 2 • Aisle A • Rack 03', image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-5', title: 'Structured Double-Breasted Blazer', brand: 'Atelier Studio', price: 240, rating: 4.9, slot: 'outerwear', department: 'All', colorName: 'Soft Navy', colorHex: '#2C3B50', occasions: ['Formal / Event', 'Smart Casual'], fit: 'Tailored', rack: 'Floor 1 • Aisle B • Rack 04', image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-6', title: 'Belted Gabardine Trench Coat', brand: 'Atelier Studio', price: 295, rating: 4.9, slot: 'outerwear', department: 'Womenswear', colorName: 'Camel', colorHex: '#B5895A', occasions: ['Smart Casual', 'Everyday', 'Formal / Event'], fit: 'Relaxed', rack: 'Floor 2 • Aisle B • Rack 02', image: 'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-7', title: 'Brushed Wool Overcoat', brand: 'Atelier Studio', price: 320, rating: 4.8, slot: 'outerwear', department: 'Menswear', colorName: 'Espresso', colorHex: '#3E2723', occasions: ['Formal / Event', 'Smart Casual'], fit: 'Tailored', rack: 'Floor 1 • Aisle C • Rack 01', image: 'https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-8', title: 'Cropped Olive Utility Overshirt', brand: 'Atelier Studio', price: 118, rating: 4.7, slot: 'outerwear', department: 'All', colorName: 'Olive', colorHex: '#556B2F', occasions: ['Everyday', 'Smart Casual', 'Resort / Travel'], fit: 'Oversized', rack: 'Floor 1 • Aisle C • Rack 04', image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-9', title: 'Fine-Gauge Merino Crewneck Knit', brand: 'Atelier Studio', price: 110, rating: 4.8, slot: 'top', department: 'All', colorName: 'Slate Blue', colorHex: '#5B748F', occasions: ['Smart Casual', 'Everyday'], fit: 'Tailored', rack: 'Floor 1 • Aisle B • Rack 06', image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-10', title: 'Heavyweight Organic Cotton Tee', brand: 'Atelier Studio', price: 48, rating: 4.6, slot: 'top', department: 'All', colorName: 'Crisp White', colorHex: '#F7F8FA', occasions: ['Everyday', 'Active', 'Resort / Travel'], fit: 'Relaxed', rack: 'Floor 1 • Aisle A • Rack 01', image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-11', title: 'Washed Linen Camp Collar Shirt', brand: 'Atelier Studio', price: 88, rating: 4.8, slot: 'top', department: 'Menswear', colorName: 'Sage', colorHex: '#7C9689', occasions: ['Everyday', 'Resort / Travel', 'Smart Casual'], fit: 'Relaxed', rack: 'Floor 1 • Aisle B • Rack 03', image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-12', title: 'Draped Silk-Blend Blouse', brand: 'Atelier Studio', price: 124, rating: 4.9, slot: 'top', department: 'Womenswear', colorName: 'Alabaster', colorHex: '#ECEAE6', occasions: ['Formal / Event', 'Smart Casual'], fit: 'Tailored', rack: 'Floor 2 • Aisle A • Rack 01', image: 'https://images.unsplash.com/photo-1551163943-3f6a855d1153?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-13', title: 'Satin Bias-Cut Midi Dress', brand: 'Atelier Studio', price: 175, rating: 4.9, slot: 'dress', department: 'Womenswear', colorName: 'Emerald', colorHex: '#0F6B4A', occasions: ['Formal / Event', 'Resort / Travel'], fit: 'Tailored', rack: 'Floor 2 • Aisle B • Rack 05', image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-14', title: 'Calfskin Penny Loafers', brand: 'Atelier Studio', price: 185, rating: 4.9, slot: 'footwear', department: 'All', colorName: 'Espresso', colorHex: '#3E2723', occasions: ['Formal / Event', 'Smart Casual'], fit: 'Tailored', rack: 'Floor 1 • Footwear Wall 02', image: 'https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-15', title: 'Minimalist Leather Court Sneakers', brand: 'Atelier Studio', price: 140, rating: 4.8, slot: 'footwear', department: 'All', colorName: 'Crisp White', colorHex: '#F7F8FA', occasions: ['Everyday', 'Smart Casual', 'Active'], fit: 'Relaxed', rack: 'Floor 1 • Footwear Wall 01', image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-16', title: 'Structured Pebbled Leather Tote', brand: 'Atelier Studio', price: 210, rating: 4.8, slot: 'accessory', department: 'Womenswear', colorName: 'Obsidian', colorHex: '#16181D', occasions: ['Smart Casual', 'Formal / Event', 'Everyday'], fit: 'Tailored', rack: 'Floor 2 • Accessories Bar', image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-17', title: 'Acetate Tortoiseshell Sunglasses', brand: 'Atelier Studio', price: 95, rating: 4.7, slot: 'accessory', department: 'All', colorName: 'Camel', colorHex: '#B5895A', occasions: ['Everyday', 'Resort / Travel', 'Smart Casual'], fit: 'Tailored', rack: 'Floor 1 • Accessories Bar', image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=85' },
+      { id: 'fl-18', title: 'Brushed Steel Minimalist Watch', brand: 'Atelier Studio', price: 165, rating: 4.9, slot: 'accessory', department: 'Menswear', colorName: 'Graphite', colorHex: '#3B4048', occasions: ['Formal / Event', 'Smart Casual', 'Everyday'], fit: 'Tailored', rack: 'Floor 1 • Accessories Bar', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=85' },
+    ];
+
+    // =========================================================================
+    // 1. ACCURATE COLOR SPACE MATH (sRGB -> XYZ D65 -> CIELAB -> ΔE2000)
+    // =========================================================================
+
+    function hexToRgb(hex) {
+      const c = hex.replace('#', '');
+      const n = parseInt(c.length === 3 ? c.split('').map(x => x + x).join('') : c, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    function rgbToLab(r, g, b) {
+      const [sr, sg, sb] = [r / 255, g / 255, b / 255].map(v => v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92);
+      const x = (sr * 0.4124564 + sg * 0.3575761 + sb * 0.1804375) / 0.95047;
+      const y = (sr * 0.2126729 + sg * 0.7151522 + sb * 0.0721750) / 1.00000;
+      const z = (sr * 0.0193339 + sg * 0.1191920 + sb * 0.9503041) / 1.08883;
+      const f = t => t > 0.008856 ? Math.cbrt(t) : (7.787 * t) + (16 / 116);
+      const fx = f(x), fy = f(y), fz = f(z);
+      return { L: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+    }
+
+    /** True CIELAB ΔE2000 Perceptual Color Distance */
+    function deltaE2000(l1, l2) {
+      const rad = d => (d * Math.PI) / 180;
+      const deg = r => (r * 180) / Math.PI;
+      const C1 = Math.hypot(l1.a, l1.b), C2 = Math.hypot(l2.a, l2.b);
+      const Cbar = (C1 + C2) / 2;
+      const G = 0.5 * (1 - Math.sqrt(Math.pow(Cbar, 7) / (Math.pow(Cbar, 7) + Math.pow(25, 7))));
+      const a1p = (1 + G) * l1.a, a2p = (1 + G) * l2.a;
+      const C1p = Math.hypot(a1p, l1.b), C2p = Math.hypot(a2p, l2.b);
+      const h1p = (deg(Math.atan2(l1.b, a1p)) + 360) % 360;
+      const h2p = (deg(Math.atan2(l2.b, a2p)) + 360) % 360;
+
+      const dLp = l2.L - l1.L;
+      const dCp = C2p - C1p;
+      let dhp = 0;
+      if (C1p * C2p !== 0) {
+        if (Math.abs(h2p - h1p) <= 180) dhp = h2p - h1p;
+        else if (h2p - h1p > 180) dhp = h2p - h1p - 360;
+        else dhp = h2p - h1p + 360;
+      }
+      const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin(rad(dhp / 2));
+
+      const Lbarp = (l1.L + l2.L) / 2;
+      const Cbarp = (C1p + C2p) / 2;
+      let Hbarp = h1p + h2p;
+      if (C1p * C2p !== 0) {
+        if (Math.abs(h1p - h2p) <= 180) Hbarp = (h1p + h2p) / 2;
+        else if (h1p + h2p < 360) Hbarp = (h1p + h2p + 360) / 2;
+        else Hbarp = (h1p + h2p - 360) / 2;
+      }
+
+      const T = 1 - 0.17 * Math.cos(rad(Hbarp - 30)) + 0.24 * Math.cos(rad(2 * Hbarp))
+                  + 0.32 * Math.cos(rad(3 * Hbarp + 6)) - 0.20 * Math.cos(rad(4 * Hbarp - 63));
+      const dTheta = 30 * Math.exp(-Math.pow((Hbarp - 275) / 25, 2));
+      const RC = 2 * Math.sqrt(Math.pow(Cbarp, 7) / (Math.pow(Cbarp, 7) + Math.pow(25, 7)));
+      const SL = 1 + (0.015 * Math.pow(Lbarp - 50, 2)) / Math.sqrt(20 + Math.pow(Lbarp - 50, 2));
+      const SC = 1 + 0.045 * Cbarp;
+      const SH = 1 + 0.015 * Cbarp * T;
+      const RT = -Math.sin(rad(2 * dTheta)) * RC;
+
+      return Math.sqrt(
+        Math.pow(dLp / SL, 2) +
+        Math.pow(dCp / SC, 2) +
+        Math.pow(dHp / SH, 2) +
+        RT * (dCp / SC) * (dHp / SH)
+      );
+    }
+
+    /** Full 12-Season Colorimetry Classification */
+    function classifySkinTone(rgb, hairL = 22) {
+      const hex = rgbToHex(...rgb);
+      const lab = rgbToLab(...rgb);
+      const ita = Math.atan((lab.L - 50) / (lab.b || 0.001)) * (180 / Math.PI);
+
+      let mst = MONK_SCALE[0], bestD = Infinity;
+      for (const m of MONK_SCALE) {
+        const d = deltaE2000(lab, rgbToLab(...m.rgb));
+        if (d < bestD) { bestD = d; mst = m; }
+      }
+
+      const depth = ita > 55 ? 'Fair' : ita > 41 ? 'Light' : ita > 28 ? 'Medium' : ita > 10 ? 'Tan' : 'Deep';
+      const hue = Math.atan2(lab.b, lab.a) * (180 / Math.PI);
+
+      let undertone = 'Neutral Balanced';
+      if (lab.b > 18 && hue > 57) undertone = 'Warm Golden';
+      else if (lab.b > 14 && lab.a < 11) undertone = 'Warm Olive';
+      else if (lab.L < 42 && lab.b < 14) undertone = 'Cool Deep';
+      else if (lab.a > 12 && lab.b < 15) undertone = 'Cool Rosy';
+
+      const diff = Math.abs(lab.L - hairL);
+      const contrast = diff > 44 ? 'High' : diff < 22 ? 'Low' : 'Medium';
+
+      let season = 'True Autumn';
+      if (undertone === 'Cool Rosy' || undertone === 'Cool Deep') {
+        if (depth === 'Fair') season = contrast === 'High' ? 'Bright Winter' : 'Light Summer';
+        else if (depth === 'Light') season = contrast === 'High' ? 'True Winter' : 'True Summer';
+        else if (depth === 'Deep') season = 'Deep Winter';
+        else season = contrast === 'Low' ? 'Soft Summer' : 'True Winter';
+      } else if (undertone === 'Warm Golden') {
+        if (depth === 'Fair') season = 'Light Spring';
+        else if (depth === 'Light') season = contrast === 'High' ? 'Bright Spring' : 'True Spring';
+        else if (depth === 'Deep' || depth === 'Tan') season = 'Deep Autumn';
+        else season = 'True Autumn';
+      } else if (undertone === 'Warm Olive') {
+        season = (depth === 'Deep' || depth === 'Tan') ? 'Deep Autumn' : (contrast === 'Low' ? 'Soft Autumn' : 'True Autumn');
+      } else {
+        season = (depth === 'Fair' || depth === 'Light') ? 'Soft Summer' : (depth === 'Deep' ? 'Deep Winter' : 'Soft Autumn');
+      }
+
+      return {
+        rgb, hex,
+        lab: { L: +lab.L.toFixed(1), a: +lab.a.toFixed(1), b: +lab.b.toFixed(1) },
+        ita: +ita.toFixed(1),
+        mst, depth, undertone, contrast, season,
+        palette: SEASONS_12[season],
+      };
+    }
+
+    // =========================================================================
+    // 2. NAVIGATION, THEME, VOICE & TOASTS
+    // =========================================================================
+
+    function switchStage(idx) {
+      state.stage = idx;
+      document.querySelectorAll('.stage-panel').forEach((el, i) => el.classList.toggle('active', i === idx));
+
+      const pct = `translateX(${idx * 100}%)`;
+      const ind = document.getElementById('seg-indicator');
+      const indM = document.getElementById('seg-indicator-mobile');
+      if (ind) ind.style.transform = pct;
+      if (indM) indM.style.transform = pct;
+
+      [0, 1, 2].forEach(i => {
+        const b = document.getElementById(`nav-stage-${i}`);
+        const bm = document.getElementById(`nav-m-${i}`);
+        if (b) b.style.color = i === idx ? 'var(--text-primary)' : 'var(--text-secondary)';
+        if (bm) bm.style.color = i === idx ? 'var(--text-primary)' : 'var(--text-secondary)';
+      });
+
+      if (idx === 1) renderRack();
+      if (idx === 2) {
+        if (!state.look.slots.length && state.catalog.length) buildLookFromItem(getRankedCatalog()[0].id, false);
+        else renderOutfitStudio();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('icon-sun').classList.toggle('hidden', state.theme === 'light');
+      document.getElementById('icon-moon').classList.toggle('hidden', state.theme === 'dark');
+    }
+
+    function toggleVoice() {
+      state.voiceOn = !state.voiceOn;
+      document.getElementById('icon-voice-off').classList.toggle('hidden', state.voiceOn);
+      document.getElementById('icon-voice-on').classList.toggle('hidden', !state.voiceOn);
+      if (state.voiceOn && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance('Welcome to Atelier. Scan your skin tone or select a calibration preset to explore your personalized rack.');
+        msg.rate = 0.96;
+        window.speechSynthesis.speak(msg);
+      } else if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function showToast(message) {
+      const root = document.getElementById('toast-root');
+      root.innerHTML = `<div class="glass-strong px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium shadow-xl">${message}</div>`;
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2800);
+    }
+
+    function resetSession() {
+      stopCamera();
+      state.prefs = { department: 'All', occasion: 'Smart Casual', fit: 'Tailored', budget: 0, query: '', powerColorHex: null, powerColorName: null };
+      state.bag = [];
+      state.look = { anchorId: null, slots: [] };
+      state.savedLooks = [];
+      document.getElementById('nl-input').value = '';
+      document.getElementById('parsed-tags').innerHTML = '';
+      document.getElementById('btn-nl-clear').classList.add('hidden');
+      updateBagBadge();
+      renderIntakePills();
+      applyCalibrationPreset('p3', false);
+      switchStage(0);
+      showToast('Session reset for next guest.');
+    }
+
+    // =========================================================================
+    // 3. LOCAL VISION ENGINE (MEDIAPIPE + YCbCr/HSV FALLBACK + TELEMETRY)
+    // =========================================================================
+
+    function toggleWhiteBalance() {
+      state.autoWB = !state.autoWB;
+      const btn = document.getElementById('btn-wb-toggle');
+      btn.classList.toggle('active', state.autoWB);
+      showToast(state.autoWB ? 'Auto Gray-World white balance enabled.' : 'Raw camera color balance enabled.');
+    }
+
+    async function initVisionEngine() {
+      const status = document.getElementById('vision-engine-status');
+      try {
+        const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');
+        const resolver = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+        state.vision.landmarker = await vision.FaceLandmarker.createFromOptions(resolver, {
+          baseOptions: {
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+            delegate: 'GPU',
+          },
+          runningMode: 'VIDEO',
+          numFaces: 1,
+        });
+        state.vision.mode = 'mediapipe';
+        status.textContent = 'MediaPipe Face Landmarker · 4-Zone Sampling Ready';
+      } catch (err) {
+        state.vision.mode = 'ycbcr';
+        status.textContent = 'Local Multi-Zone YCbCr + HSV Engine · Offline-Ready';
+      }
+    }
+
+    async function startCamera() {
+      const video = document.getElementById('mirror-video');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } }, audio: false });
+        state.vision.stream = stream;
+        state.vision.running = true;
+        video.srcObject = stream;
+        video.classList.remove('hidden');
+        document.getElementById('mirror-upload').classList.add('hidden');
+        document.getElementById('mirror-idle').classList.add('hidden');
+        document.getElementById('btn-capture').disabled = false;
+        document.getElementById('btn-capture-timer').disabled = false;
+        video.onloadedmetadata = () => { video.play(); runMirrorHudLoop(); };
+      } catch (e) {
+        showToast('Camera permission denied. Upload a portrait or tap a preset below.');
+      }
+    }
+
+    function stopCamera() {
+      if (state.vision.rafId) cancelAnimationFrame(state.vision.rafId);
+      if (state.vision.stream) { state.vision.stream.getTracks().forEach(t => t.stop()); state.vision.stream = null; }
+      state.vision.running = false;
+    }
+
+    function runMirrorHudLoop() {
+      const video = document.getElementById('mirror-video');
+      const overlay = document.getElementById('mirror-overlay');
+      const ctx = overlay.getContext('2d');
+      const off = document.createElement('canvas');
+      const offCtx = off.getContext('2d', { willReadFrequently: true });
+      let frameCount = 0;
+
+      function tick() {
+        if (!state.vision.running) return;
+        const w = video.videoWidth || 640, h = video.videoHeight || 480;
+        if (overlay.width !== w || overlay.height !== h) { overlay.width = w; overlay.height = h; off.width = w; off.height = h; }
+
+        frameCount++;
+        let optimal = true;
+        if (frameCount % 8 === 0) {
+          offCtx.drawImage(video, 0, 0, w, h);
+          const leftD = offCtx.getImageData(w * 0.34, h * 0.44, w * 0.1, h * 0.12).data;
+          const rightD = offCtx.getImageData(w * 0.56, h * 0.44, w * 0.1, h * 0.12).data;
+
+          const avg = d => {
+            let r = 0, g = 0, b = 0, n = 0;
+            for (let i = 0; i < d.length; i += 16) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+            return { r: r / n, g: g / n, b: b / n, lum: (0.299 * r + 0.587 * g + 0.114 * b) / n };
+          };
+          const L = avg(leftD), R = avg(rightD);
+          const lum = (L.lum + R.lum) / 2;
+          const evenDelta = Math.abs(L.lum - R.lum);
+          const rAvg = (L.r + R.r) / 2, bAvg = (L.b + R.b) / 2;
+
+          const bEl = document.getElementById('hud-brightness');
+          const eEl = document.getElementById('hud-evenness');
+          const wEl = document.getElementById('hud-wb');
+
+          if (lum < 68) { bEl.textContent = 'Brightness: Dim'; optimal = false; }
+          else if (lum > 215) { bEl.textContent = 'Brightness: Overexposed'; optimal = false; }
+          else { bEl.textContent = 'Brightness: Optimal'; }
+
+          eEl.textContent = evenDelta < 18 ? 'Evenness: Balanced' : 'Evenness: Side Shadow';
+          wEl.textContent = (rAvg - bAvg) > 48 ? 'WB: Warm Cast' : (bAvg - rAvg) > 25 ? 'WB: Cool Cast' : 'WB: Neutral';
+        }
+
+        // Apple Face ID-style Radial Focus Ring
+        ctx.clearRect(0, 0, w, h);
+        ctx.save();
+        ctx.strokeStyle = optimal ? 'rgba(52, 211, 153, 0.85)' : 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(w / 2, h / 2, w * 0.21, h * 0.35, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Subtle 4-zone sampling markers
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        [[0.40, 0.50], [0.60, 0.50], [0.50, 0.32], [0.50, 0.66]].forEach(([px, py]) => {
+          ctx.beginPath();
+          ctx.arc(w * px, h * py, 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+
+        state.vision.rafId = requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    /** Multi-Zone Sampling + Specular Glare/Shadow Trimming (15% top/bottom) + Optional Gray-World WB */
+    function analyzeFrameElement(el, w, h) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(el, 0, 0, w, h);
+
+      // Optional Gray-World white balance gain factors from full frame
+      let gainR = 1, gainG = 1, gainB = 1;
+      if (state.autoWB) {
+        const full = ctx.getImageData(0, 0, w, h).data;
+        let mr = 0, mg = 0, mb = 0, cnt = 0;
+        for (let i = 0; i < full.length; i += 64) { mr += full[i]; mg += full[i + 1]; mb += full[i + 2]; cnt++; }
+        mr /= cnt; mg /= cnt; mb /= cnt;
+        const gray = (mr + mg + mb) / 3;
+        gainR = Math.min(1.25, Math.max(0.8, gray / (mr || 1)));
+        gainG = Math.min(1.25, Math.max(0.8, gray / (mg || 1)));
+        gainB = Math.min(1.25, Math.max(0.8, gray / (mb || 1)));
+      }
+
+      // 4 anatomical skin zones: left cheek, right cheek, forehead, jawline
+      const zones = [
+        { x: w * 0.36, y: h * 0.46, rw: w * 0.08, rh: h * 0.08 },
+        { x: w * 0.56, y: h * 0.46, rw: w * 0.08, rh: h * 0.08 },
+        { x: w * 0.46, y: h * 0.29, rw: w * 0.08, rh: h * 0.06 },
+        { x: w * 0.46, y: h * 0.63, rw: w * 0.08, rh: h * 0.05 },
+      ];
+
+      const pixels = [];
+      zones.forEach(z => {
+        const d = ctx.getImageData(Math.floor(z.x), Math.floor(z.y), Math.max(4, Math.floor(z.rw)), Math.max(4, Math.floor(z.rh))).data;
+        for (let i = 0; i < d.length; i += 4) {
+          const R = Math.min(255, d[i] * gainR);
+          const G = Math.min(255, d[i + 1] * gainG);
+          const B = Math.min(255, d[i + 2] * gainB);
+          const cb = 128 - 0.168736 * R - 0.331264 * G + 0.5 * B;
+          const cr = 128 + 0.5 * R - 0.418688 * G - 0.081312 * B;
+          if (cb >= 74 && cb <= 136 && cr >= 128 && cr <= 182) {
+            pixels.push({ R, G, B, lum: 0.299 * R + 0.587 * G + 0.114 * B });
+          }
+        }
+      });
+
+      // Fallback center sampling if skin mask was narrow
+      if (pixels.length < 20) {
+        const d = ctx.getImageData(Math.floor(w * 0.42), Math.floor(h * 0.42), Math.floor(w * 0.16), Math.floor(h * 0.16)).data;
+        for (let i = 0; i < d.length; i += 4) {
+          const R = d[i], G = d[i + 1], B = d[i + 2];
+          pixels.push({ R, G, B, lum: 0.299 * R + 0.587 * G + 0.114 * B });
+        }
+      }
+
+      // Trim top 15% glare & bottom 15% shadow pixels
+      pixels.sort((a, b) => a.lum - b.lum);
+      const start = Math.floor(pixels.length * 0.15);
+      const end = Math.max(start + 1, Math.floor(pixels.length * 0.85));
+      const trimmed = pixels.slice(start, end);
+      const avgR = trimmed.reduce((s, p) => s + p.R, 0) / trimmed.length;
+      const avgG = trimmed.reduce((s, p) => s + p.G, 0) / trimmed.length;
+      const avgB = trimmed.reduce((s, p) => s + p.B, 0) / trimmed.length;
+
+      // Hair/brow contrast reference zone
+      const hairD = ctx.getImageData(Math.floor(w * 0.44), Math.floor(h * 0.14), Math.floor(w * 0.12), Math.floor(h * 0.07)).data;
+      let hr = 0, hg = 0, hb = 0, hn = 0;
+      for (let i = 0; i < hairD.length; i += 8) { hr += hairD[i]; hg += hairD[i + 1]; hb += hairD[i + 2]; hn++; }
+      const hairLab = rgbToLab(hr / hn, hg / hn, hb / hn);
+
+      applyToneProfile(classifySkinTone([avgR, avgG, avgB], hairLab.L));
+      showToast(`Tone captured: ${state.tone.season}`);
+    }
+
+    function captureTone(useTimer) {
+      const video = document.getElementById('mirror-video');
+      if (!state.vision.running || video.readyState < 2) return;
+      if (!useTimer) {
+        analyzeFrameElement(video, video.videoWidth || 640, video.videoHeight || 480);
+        return;
+      }
+      const overlay = document.getElementById('mirror-countdown');
+      const numEl = document.getElementById('mirror-countdown-num');
+      overlay.classList.remove('hidden');
+      let count = 3;
+      numEl.textContent = count;
+      const timer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          numEl.textContent = count;
+        } else {
+          clearInterval(timer);
+          overlay.classList.add('hidden');
+          analyzeFrameElement(video, video.videoWidth || 640, video.videoHeight || 480);
+        }
+      }, 900);
+    }
+
+    function handlePhotoUpload(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      stopCamera();
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = document.getElementById('mirror-upload');
+        img.onload = () => {
+          document.getElementById('mirror-video').classList.add('hidden');
+          document.getElementById('mirror-idle').classList.add('hidden');
+          img.classList.remove('hidden');
+          analyzeFrameElement(img, img.naturalWidth, img.naturalHeight);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderCalibrationPresets() {
+      document.getElementById('calibration-presets').innerHTML = CALIBRATION_PRESETS.map(p => `
+        <button onclick="applyCalibrationPreset('${p.id}', true)"
+          class="h-11 px-2.5 rounded-2xl glass-subtle hover:opacity-90 flex items-center gap-2.5 text-left transition-transform active:scale-[0.98]">
+          <span class="w-7 h-7 rounded-full border border-black/10 shrink-0 shadow-inner" style="background:${rgbToHex(...p.rgb)}"></span>
+          <div class="min-w-0">
+            <div class="text-[11px] font-medium truncate leading-tight">${p.label}</div>
+            <div class="font-mono-tech text-[10px] text-[var(--text-tertiary)]">${p.mst}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function applyCalibrationPreset(id, notify = true) {
+      const p = CALIBRATION_PRESETS.find(x => x.id === id) || CALIBRATION_PRESETS[2];
+      applyToneProfile(classifySkinTone(p.rgb, p.hairL));
+      if (notify) showToast(`Calibrated: ${state.tone.season} (${p.mst})`);
+    }
+
+    function applyToneProfile(profile) {
+      state.tone = profile;
+      document.getElementById('dossier-swatch').style.backgroundColor = profile.hex;
+      document.getElementById('dossier-mst-badge').textContent = `MST ${String(profile.mst.id).padStart(2, '0')}`;
+      document.getElementById('dossier-season').textContent = profile.season;
+      document.getElementById('dossier-meta').textContent = `${profile.undertone} · ${profile.depth} Depth · ${profile.contrast} Contrast`;
+      document.getElementById('dossier-lab').textContent = `${profile.lab.L}, ${profile.lab.a}, ${profile.lab.b}`;
+      document.getElementById('dossier-ita').textContent = `${profile.ita}°`;
+      document.getElementById('dossier-contrast').textContent = profile.contrast;
+
+      // 6 Interactive Power Colors
+      document.getElementById('dossier-power-colors').innerHTML = profile.palette.power.map(c => `
+        <button onclick="filterRackByPowerColor('${c.hex}', '${c.name}')" title="Filter rack by ${c.name}"
+          class="flex flex-col items-center gap-1 group focus:outline-none">
+          <span class="w-10 h-10 rounded-full border border-black/10 shadow-sm group-hover:scale-105 transition-transform" style="background:${c.hex}"></span>
+          <span class="text-[10px] text-[var(--text-secondary)] text-center leading-tight line-clamp-1">${c.name}</span>
+        </button>
+      `).join('');
+
+      // 3 Colors to Avoid with hover tooltip
+      document.getElementById('dossier-avoid-colors').innerHTML = profile.palette.avoid.map(c => `
+        <div title="${c.why}" class="glass-subtle rounded-xl px-2.5 py-2 flex items-center gap-2 cursor-help">
+          <span class="w-5 h-5 rounded-full border border-black/10 shrink-0" style="background:${c.hex}"></span>
+          <span class="text-[11px] text-[var(--text-secondary)] truncate">${c.name}</span>
+        </div>
+      `).join('');
+
+      updateIntakeMatchCount();
+      if (state.stage === 1) renderRack();
+      if (state.stage === 2) renderOutfitStudio();
+    }
+
+    function filterRackByPowerColor(hex, name) {
+      state.prefs.powerColorHex = hex;
+      state.prefs.powerColorName = name;
+      switchStage(1);
+      showToast(`Filtering rack for ${name} harmony.`);
+    }
+
+    function clearPowerColorFilter() {
+      state.prefs.powerColorHex = null;
+      state.prefs.powerColorName = null;
+      renderRack();
+    }
+
+    // =========================================================================
+    // 4. STREAMLINED INTAKE & NATURAL-LANGUAGE PARSER
+    // =========================================================================
+
+    const INTAKE_OPTS = {
+      department: ['All', 'Menswear', 'Womenswear'],
+      fit: ['Tailored', 'Relaxed', 'Oversized'],
+      occasion: ['Everyday', 'Smart Casual', 'Formal / Event', 'Resort / Travel', 'Active'],
+      budget: [{ v: 0, l: 'Any' }, { v: 75, l: 'Under $75' }, { v: 150, l: 'Under $150' }, { v: 300, l: 'Under $300' }],
+    };
+
+    function renderIntakePills() {
+      ['department', 'fit', 'occasion'].forEach(k => {
+        document.getElementById(`pills-${k}`).innerHTML = INTAKE_OPTS[k].map(v => `
+          <button onclick="setIntake('${k}', '${v}')"
+            class="h-9 px-3.5 rounded-full text-xs font-medium ios-pill ${state.prefs[k] === v ? 'active' : ''}">
+            ${v}
+          </button>
+        `).join('');
+      });
+
+      document.getElementById('pills-budget').innerHTML = INTAKE_OPTS.budget.map(b => `
+        <button onclick="setBudget(${b.v})"
+          class="h-9 px-3.5 rounded-full text-xs font-medium ios-pill ${state.prefs.budget === b.v ? 'active' : ''}">
+          ${b.l}
+        </button>
+      `).join('');
+      document.getElementById('budget-label').textContent = state.prefs.budget ? `Up to $${state.prefs.budget}` : 'Any';
+      updateIntakeMatchCount();
+    }
+
+    function setIntake(k, v) { state.prefs[k] = v; renderIntakePills(); }
+    function setBudget(v) { state.prefs.budget = v; renderIntakePills(); }
+
+    function parseNaturalQuery(text) {
+      state.prefs.query = text.trim();
+      document.getElementById('btn-nl-clear').classList.toggle('hidden', !text.trim());
+      const t = text.toLowerCase();
+      const tags = [];
+
+      if (t.includes('mens') || t.includes("men's")) { state.prefs.department = 'Menswear'; tags.push('Menswear'); }
+      else if (t.includes('womens') || t.includes("women's")) { state.prefs.department = 'Womenswear'; tags.push('Womenswear'); }
+
+      if (t.includes('formal') || t.includes('dinner') || t.includes('event')) { state.prefs.occasion = 'Formal / Event'; tags.push('Formal / Event'); }
+      else if (t.includes('office') || t.includes('smart casual')) { state.prefs.occasion = 'Smart Casual'; tags.push('Smart Casual'); }
+      else if (t.includes('resort') || t.includes('travel') || t.includes('linen')) { state.prefs.occasion = 'Resort / Travel'; tags.push('Resort / Travel'); }
+      else if (t.includes('active') || t.includes('gym')) { state.prefs.occasion = 'Active'; tags.push('Active'); }
+
+      if (t.includes('relaxed') || t.includes('linen')) { state.prefs.fit = 'Relaxed'; tags.push('Relaxed Fit'); }
+      else if (t.includes('oversized')) { state.prefs.fit = 'Oversized'; tags.push('Oversized'); }
+      else if (t.includes('tailored') || t.includes('slim')) { state.prefs.fit = 'Tailored'; tags.push('Tailored'); }
+
+      const bm = t.match(/under\s*\$?(\d{2,3})/);
+      if (bm) {
+        const val = Number(bm[1]);
+        state.prefs.budget = val <= 75 ? 75 : val <= 150 ? 150 : 300;
+        tags.push(`Under $${val}`);
+      }
+
+      document.getElementById('parsed-tags').innerHTML = tags.map(tg => `
+        <span class="px-2.5 py-1 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] text-[11px] font-medium">✓ ${tg}</span>
+      `).join('');
+
+      renderIntakePills();
+    }
+
+    function clearNaturalQuery() {
+      document.getElementById('nl-input').value = '';
+      document.getElementById('parsed-tags').innerHTML = '';
+      parseNaturalQuery('');
+    }
+
+    function updateIntakeMatchCount() {
+      const count = getRankedCatalog().length;
+      document.getElementById('intake-match-preview').textContent = `${count} matched pieces`;
+      document.getElementById('cta-explore-label').textContent = `Explore Curated Rack (${count} Matched)`;
+    }
+
+    // =========================================================================
+    // 5. LIVE CATALOG FEEDS (DUMMYJSON + FAKESTOREAPI + 18 FLOOR RACK STAPLES)
+    // =========================================================================
+
+    function inferColor(text) {
+      const t = text.toLowerCase();
+      const map = [
+        { k: 'black', n: 'Obsidian', h: '#16181D' }, { k: 'white', n: 'Crisp White', h: '#F7F8FA' },
+        { k: 'navy', n: 'Soft Navy', h: '#2C3B50' }, { k: 'blue', n: 'Slate Blue', h: '#5B748F' },
+        { k: 'green', n: 'Olive', h: '#556B2F' }, { k: 'red', n: 'Oxblood', h: '#63222A' },
+        { k: 'brown', n: 'Espresso', h: '#3E2723' }, { k: 'gold', n: 'Camel', h: '#B5895A' },
+        { k: 'silver', n: 'Pewter', h: '#7D848B' }, { k: 'pink', n: 'Dusty Rose', h: '#B47D86' },
+        { k: 'grey', n: 'Graphite', h: '#3B4048' }, { k: 'gray', n: 'Graphite', h: '#3B4048' },
+      ];
+      for (const m of map) if (t.includes(m.k)) return { name: m.n, hex: m.h };
+      const fallbacks = [
+        { name: 'Stone Taupe', hex: '#8F847D' }, { name: 'Slate Blue', hex: '#5B748F' },
+        { name: 'Espresso', hex: '#3E2723' }, { name: 'Ecru', hex: '#EAE2D3' },
+      ];
+      return fallbacks[text.length % fallbacks.length];
+    }
+
+    function mapSlot(cat, title) {
+      const s = (cat + ' ' + title).toLowerCase();
+      if (s.includes('dress')) return 'dress';
+      if (s.includes('jacket') || s.includes('coat') || s.includes('blazer')) return 'outerwear';
+      if (s.includes('shoe') || s.includes('sneaker') || s.includes('loafer') || s.includes('boot')) return 'footwear';
+      if (s.includes('watch') || s.includes('bag') || s.includes('sunglass') || s.includes('jewel')) return 'accessory';
+      if (s.includes('jean') || s.includes('trouser') || s.includes('chino') || s.includes('pant')) return 'bottom';
+      return 'top';
+    }
+
+    window.handleImgFallback = function(imgEl) {
+      if (imgEl.dataset.fb) return;
+      imgEl.dataset.fb = '1';
+      if (state.verifiedPhotos.length) {
+        imgEl.src = state.verifiedPhotos[Math.floor(Math.random() * state.verifiedPhotos.length)];
+      }
+    };
+
+    async function loadAllFeeds() {
+      const items = [];
+      const verified = [];
+
+      // 1. DummyJSON
+      const djCats = ['mens-shirts', 'mens-shoes', 'mens-watches', 'womens-dresses', 'tops', 'womens-shoes', 'womens-bags', 'sunglasses', 'womens-watches'];
+      let djCount = 0;
+      const djRes = await Promise.allSettled(
+        djCats.map(c => fetch(`https://dummyjson.com/products/category/${c}?limit=4`).then(r => r.json()))
+      );
+      djRes.forEach((res, idx) => {
+        if (res.status === 'fulfilled' && res.value && Array.isArray(res.value.products)) {
+          const cat = djCats[idx];
+          res.value.products.forEach(p => {
+            if (p.thumbnail) verified.push(p.thumbnail);
+            const col = inferColor(p.title + ' ' + (p.description || ''));
+            items.push({
+              id: `dj-${p.id}`,
+              title: p.title,
+              brand: p.brand || 'Partner Label',
+              price: Math.round(p.price),
+              rating: +(p.rating || 4.6).toFixed(1),
+              slot: mapSlot(cat, p.title),
+              department: cat.startsWith('mens') ? 'Menswear' : cat.startsWith('womens') ? 'Womenswear' : 'All',
+              colorName: col.name,
+              colorHex: col.hex,
+              occasions: ['Everyday', 'Smart Casual', 'Formal / Event'],
+              fit: 'Tailored',
+              rack: `Floor ${cat.startsWith('womens') ? 2 : 1} • Aisle C • Rack 0${(p.id % 6) + 1}`,
+              source: 'DummyJSON',
+              image: p.thumbnail,
+            });
+            djCount++;
+          });
+        }
+      });
+
+      // 2. FakeStoreAPI
+      let fsCount = 0;
+      const fsRes = await Promise.allSettled([
+        fetch("https://fakestoreapi.com/products/category/men's%20clothing").then(r => r.json()),
+        fetch("https://fakestoreapi.com/products/category/women's%20clothing").then(r => r.json()),
+      ]);
+      fsRes.forEach((res, idx) => {
+        if (res.status === 'fulfilled' && Array.isArray(res.value)) {
+          res.value.forEach(p => {
+            if (p.image) verified.push(p.image);
+            const col = inferColor(p.title + ' ' + p.description);
+            items.push({
+              id: `fs-${p.id}`,
+              title: p.title.length > 46 ? p.title.slice(0, 46) + '…' : p.title,
+              brand: 'Boutique Feed',
+              price: Math.round(p.price),
+              rating: +(p.rating?.rate || 4.5).toFixed(1),
+              slot: mapSlot(p.category, p.title),
+              department: idx === 0 ? 'Menswear' : 'Womenswear',
+              colorName: col.name,
+              colorHex: col.hex,
+              occasions: ['Everyday', 'Smart Casual'],
+              fit: 'Relaxed',
+              rack: `Floor ${idx === 1 ? 2 : 1} • Aisle D • Rack 0${(p.id % 5) + 1}`,
+              source: 'FakeStoreAPI',
+              image: p.image,
+            });
+            fsCount++;
+          });
+        }
+      });
+
+      // 3. Optional Platzi Feed
+      if (state.platziEnabled) {
+        try {
+          const pr = await fetch('https://api.escuelajs.co/api/v1/products?offset=0&limit=8').then(r => r.json());
+          if (Array.isArray(pr)) {
+            pr.forEach(p => {
+              const img = Array.isArray(p.images) && p.images[0] ? p.images[0].replace(/[\[\]"]/g, '') : verified[0];
+              const col = inferColor(p.title);
+              items.push({
+                id: `pl-${p.id}`, title: p.title, brand: 'Platzi Partner', price: Math.max(25, Math.min(280, Math.round(p.price))),
+                rating: 4.5, slot: mapSlot(p.category?.name || '', p.title), department: 'All',
+                colorName: col.name, colorHex: col.hex, occasions: ['Everyday', 'Smart Casual'], fit: 'Relaxed',
+                rack: 'Floor 1 • Partner Pop-Up', source: 'Platzi API', image: img,
+              });
+            });
+          }
+        } catch (_) {}
+      }
+
+      // 4. 18 Curated Realistic Floor Rack Staples
+      FLOOR_RACK_STAPLES.forEach(f => items.push({ ...f, source: 'Floor Rack' }));
+
+      state.verifiedPhotos = verified;
+      state.catalog = items;
+
+      document.getElementById('api-count-dummy').textContent = djCount;
+      document.getElementById('api-count-fake').textContent = fsCount;
+      document.getElementById('api-count-floor').textContent = FLOOR_RACK_STAPLES.length;
+
+      updateIntakeMatchCount();
+      if (state.stage === 1) renderRack();
+    }
+
+    // =========================================================================
+    // 6. CIELAB ΔE2000 RANKING ENGINE & CURATED RACK
+    // =========================================================================
+
+    function scoreProduct(item) {
+      let dE = 18;
+      let score = 80;
+      let label = 'Signature Neutral';
+      let rationale = `Balanced ${item.colorName.toLowerCase()} tone pairs cleanly with everyday tailoring.`;
+
+      if (state.tone) {
+        const itemLab = rgbToLab(...hexToRgb(item.colorHex));
+        dE = Math.min(...state.tone.palette.power.map(c => deltaE2000(itemLab, rgbToLab(...hexToRgb(c.hex)))));
+        const minAvoid = Math.min(...state.tone.palette.avoid.map(c => deltaE2000(itemLab, rgbToLab(...hexToRgb(c.hex)))));
+
+        if (dE < 16) {
+          score += 18;
+          label = `Complements ${state.tone.undertone}`;
+          rationale = `${item.colorName} sits within ΔE2000 ${dE.toFixed(1)} of your ${state.tone.season} power palette, elevating natural skin clarity.`;
+        } else if (dE < 28) {
+          score += 11;
+          label = `Ideal ${state.tone.contrast} Contrast`;
+          rationale = `${item.colorName} provides refined ${state.tone.contrast.toLowerCase()}-contrast framing for ${state.tone.undertone.toLowerCase()} undertones.`;
+        } else if (minAvoid < 16) {
+          score -= 18;
+          label = 'Contrast Caution';
+          rationale = `Slightly outside your core ${state.tone.season} range; best balanced with a power-color layer near the face.`;
+        }
+      }
+
+      if (state.prefs.department !== 'All' && item.department !== 'All' && item.department !== state.prefs.department) score -= 14;
+      if (state.prefs.budget > 0 && item.price > state.prefs.budget) score -= 12;
+      if (item.occasions.includes(state.prefs.occasion)) score += 3;
+
+      return {
+        ...item,
+        dE: +dE.toFixed(1),
+        matchPct: Math.max(54, Math.min(99, Math.round(score))),
+        harmonyLabel: label,
+        rationale,
+      };
+    }
+
+    function getRankedCatalog() {
+      const q = (document.getElementById('rack-search')?.value || '').toLowerCase().trim();
+      let list = state.catalog.map(scoreProduct);
+
+      if (state.prefs.powerColorHex) {
+        const targetLab = rgbToLab(...hexToRgb(state.prefs.powerColorHex));
+        list = list.filter(i => deltaE2000(rgbToLab(...hexToRgb(i.colorHex)), targetLab) < 28);
+      }
+      if (state.rackCategory !== 'all') list = list.filter(i => i.slot === state.rackCategory);
+      if (q) list = list.filter(i => i.title.toLowerCase().includes(q) || i.brand.toLowerCase().includes(q) || i.colorName.toLowerCase().includes(q));
+
+      const sort = document.getElementById('rack-sort')?.value || 'match';
+      if (sort === 'price_asc') list.sort((a, b) => a.price - b.price);
+      else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+      else list.sort((a, b) => b.matchPct - a.matchPct);
+
+      return list;
+    }
+
+    function renderRack() {
+      if (state.tone) {
+        document.getElementById('rack-skin-dot').style.backgroundColor = state.tone.hex;
+        document.getElementById('rack-season-badge').textContent = state.tone.season;
+      }
+
+      const colorBtn = document.getElementById('btn-clear-color-filter');
+      if (state.prefs.powerColorHex) {
+        colorBtn.classList.remove('hidden');
+        colorBtn.classList.add('inline-flex');
+        document.getElementById('active-color-dot').style.backgroundColor = state.prefs.powerColorHex;
+        document.getElementById('active-color-name').textContent = state.prefs.powerColorName;
+      } else {
+        colorBtn.classList.add('hidden');
+        colorBtn.classList.remove('inline-flex');
+      }
+
+      const cats = [
+        { k: 'all', l: 'All' }, { k: 'top', l: 'Tops' }, { k: 'bottom', l: 'Bottoms' },
+        { k: 'outerwear', l: 'Outerwear' }, { k: 'dress', l: 'Dresses' }, { k: 'footwear', l: 'Footwear' }, { k: 'accessory', l: 'Accessories' },
+      ];
+      document.getElementById('rack-category-tabs').innerHTML = cats.map(c => `
+        <button onclick="setRackCategory('${c.k}')"
+          class="h-10 px-4 rounded-full text-xs font-medium whitespace-nowrap ios-pill ${state.rackCategory === c.k ? 'active' : ''}">
+          ${c.l}
+        </button>
+      `).join('');
+
+      const list = getRankedCatalog();
+      document.getElementById('rack-count-meta').textContent = `${list.length} realistic pieces · Ranked by CIELAB ΔE2000 harmony`;
+
+      document.getElementById('rack-grid').innerHTML = list.map(item => `
+        <article class="glass rounded-[26px] overflow-hidden flex flex-col justify-between group">
+          <div onclick="openProductModal('${item.id}')" class="cursor-pointer">
+            <div class="p-2.5 pb-0">
+              <div class="photo-frame shimmer aspect-[4/5] w-full rounded-[20px]">
+                <img src="${item.image}" alt="${item.title}" loading="lazy"
+                  onload="this.classList.add('loaded'); this.parentElement.classList.remove('shimmer')"
+                  onerror="handleImgFallback(this)"
+                  class="w-full h-full object-cover group-hover:scale-[1.03]" />
+                <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full glass-strong text-[11px] font-semibold">
+                  ${item.matchPct}% Match
+                </div>
+              </div>
+            </div>
+            <div class="p-4 pb-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] text-[var(--text-tertiary)] truncate">${item.brand}</span>
+                <span class="text-sm font-semibold">$${item.price}</span>
+              </div>
+              <h3 class="text-[14px] font-medium leading-snug line-clamp-2">${item.title}</h3>
+              <div class="flex items-center justify-between gap-2 pt-0.5 text-[11px] text-[var(--text-secondary)]">
+                <span class="flex items-center gap-1.5 truncate">
+                  <span class="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0" style="background:${item.colorHex}"></span>
+                  ${item.colorName}
+                </span>
+                <span class="font-mono-tech text-[10px] text-[var(--text-tertiary)] truncate">${item.rack.split('•').pop().trim()}</span>
+              </div>
+            </div>
+          </div>
+          <div class="px-4 pb-4 flex items-center gap-2">
+            <button onclick="openProductModal('${item.id}')" class="flex-1 h-10 rounded-full ios-pill text-xs font-medium">
+              Inspect
+            </button>
+            <button onclick="buildLookFromItem('${item.id}', true)" class="flex-1 h-10 rounded-full btn-primary text-xs font-medium">
+              Build Look
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function setRackCategory(cat) { state.rackCategory = cat; renderRack(); }
+
+    // =========================================================================
+    // 7. RICH APPLE-STYLE GLASS PRODUCT DETAIL POPUP
+    // =========================================================================
+
+    let modalSelectedSize = 'M';
+
+    function openProductModal(id) {
+      const raw = state.catalog.find(i => i.id === id);
+      if (!raw) return;
+      const item = scoreProduct(raw);
+      const sizes = item.slot === 'footwear' ? ['40', '41', '42', '43', '44'] : item.slot === 'accessory' ? ['One Size'] : ['XS', 'S', 'M', 'L', 'XL'];
+      modalSelectedSize = sizes[Math.min(2, sizes.length - 1)];
+
+      const skinHex = state.tone ? state.tone.hex : '#D7BD96';
+      const skinLabel = state.tone ? `${state.tone.season} (${state.tone.undertone})` : 'Calibrated Tone';
+
+      // 3 Cross-sell complementary items
+      const pairs = state.catalog
+        .filter(c => c.slot !== item.slot && c.id !== item.id)
+        .map(scoreProduct)
+        .sort((a, b) => b.matchPct - a.matchPct)
+        .slice(0, 3);
+
+      document.getElementById('product-modal-body').innerHTML = `
+        <!-- Left Column: Full-bleed Photo + Live Skin-to-Garment Color Drape -->
+        <div class="md:col-span-5 space-y-3.5">
+          <div class="photo-frame shimmer aspect-[4/5] w-full rounded-[24px]">
+            <img src="${item.image}" alt="${item.title}"
+              onload="this.classList.add('loaded'); this.parentElement.classList.remove('shimmer')"
+              onerror="handleImgFallback(this)"
+              class="w-full h-full object-cover" />
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full glass-strong text-[11px] font-medium">${item.source}</span>
+          </div>
+
+          <!-- Live Skin-to-Garment Color Drape Card -->
+          <div class="glass-subtle rounded-[20px] p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">Live Color Drape</span>
+              <span class="font-mono-tech text-[var(--emerald)]">ΔE2000 ${item.dE}</span>
+            </div>
+            <div class="grid grid-cols-2 h-12 rounded-xl overflow-hidden border border-black/10">
+              <div class="flex items-end p-2 text-[10px] font-medium text-white drop-shadow" style="background:${skinHex}">Your Skin</div>
+              <div class="flex items-end justify-end p-2 text-[10px] font-medium text-white drop-shadow" style="background:${item.colorHex}">${item.colorName}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Specs, Harmony Breakdown, Sizes, Quick-Pair & CTAs -->
+        <div class="md:col-span-7 space-y-4 pr-0 md:pr-4">
+          <div>
+            <div class="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <span>${item.brand}</span>
+              <span>·</span>
+              <span>★ ${item.rating}</span>
+            </div>
+            <h2 class="display-heading text-2xl font-semibold mt-1 leading-snug">${item.title}</h2>
+            <div class="flex items-center gap-3 mt-2 flex-wrap">
+              <span class="text-2xl font-semibold">$${item.price}</span>
+              <span class="font-mono-tech text-[11px] px-2.5 py-1 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)]">
+                ${item.rack} · In Stock
+              </span>
+            </div>
+          </div>
+
+          <!-- Tone Harmony Breakdown Box -->
+          <div class="glass-subtle rounded-[20px] p-4 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-[var(--emerald)]">${item.matchPct}% Tone Match · ${item.harmonyLabel}</span>
+              <span class="font-mono-tech text-[11px] text-[var(--text-tertiary)]">${skinLabel}</span>
+            </div>
+            <p class="text-xs text-[var(--text-secondary)] leading-relaxed">${item.rationale}</p>
+          </div>
+
+          <!-- Interactive Size Selector -->
+          <div class="space-y-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">Select Size</div>
+            <div id="modal-size-pills" class="flex flex-wrap gap-2">
+              ${sizes.map(sz => `
+                <button onclick="selectModalSize('${sz}')" data-sz="${sz}"
+                  class="h-10 min-w-[46px] px-3.5 rounded-full text-xs font-medium ios-pill ${sz === modalSelectedSize ? 'active' : ''}">
+                  ${sz}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Quick-Pair Mini Strip -->
+          <div class="space-y-2 pt-1">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">Pairs Effortlessly With</div>
+            <div class="grid grid-cols-3 gap-2.5">
+              ${pairs.map(p => `
+                <button onclick="openProductModal('${p.id}')" class="glass-subtle rounded-2xl p-2 text-left hover:opacity-90 transition-opacity">
+                  <img src="${p.image}" alt="${p.title}" onerror="handleImgFallback(this)" class="w-full h-20 object-cover rounded-xl mb-1.5 bg-[var(--photo-canvas)]" />
+                  <div class="text-[11px] font-medium truncate">${p.title}</div>
+                  <div class="text-[10px] text-[var(--text-tertiary)]">$${p.price} · ${p.matchPct}%</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Primary Popup Actions -->
+          <div class="flex flex-col sm:flex-row items-center gap-2.5 pt-2">
+            <button onclick="closeProductModal(); buildLookFromItem('${item.id}', true)" class="w-full sm:flex-1 h-12 rounded-full btn-primary text-sm font-medium">
+              Build Complete Outfit
+            </button>
+            <button onclick="addToBag('${item.id}', modalSelectedSize)" class="w-full sm:flex-1 h-12 rounded-full ios-pill text-sm font-medium">
+              Add to Fitting Bag
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modal-product').classList.remove('hidden');
+    }
+
+    function selectModalSize(sz) {
+      modalSelectedSize = sz;
+      document.querySelectorAll('#modal-size-pills button').forEach(b => b.classList.toggle('active', b.dataset.sz === sz));
+    }
+
+    function closeProductModal() { document.getElementById('modal-product').classList.add('hidden'); }
+
+    // =========================================================================
+    // 8. OUTFIT STUDIO (CONTEXTUAL 4-PIECE CROSS-SELLING + SAVED LOOKS)
+    // =========================================================================
+
+    function buildLookFromItem(anchorId, navigate = true) {
+      const anchor = state.catalog.find(i => i.id === anchorId) || state.catalog[0];
+      if (!anchor) return;
+
+      const blueprint = anchor.slot === 'bottom'
+        ? [{ key: 'bottom', label: 'Anchor Bottoms' }, { key: 'top', label: 'Coordinated Top' }, { key: 'footwear', label: 'Footwear' }, { key: 'accessory', label: 'Accessory' }]
+        : anchor.slot === 'outerwear'
+        ? [{ key: 'outerwear', label: 'Anchor Layer' }, { key: 'bottom', label: 'Tailored Bottoms' }, { key: 'footwear', label: 'Footwear' }, { key: 'accessory', label: 'Accessory' }]
+        : anchor.slot === 'dress'
+        ? [{ key: 'dress', label: 'Anchor Dress' }, { key: 'outerwear', label: 'Evening Layer' }, { key: 'footwear', label: 'Footwear' }, { key: 'accessory', label: 'Accessory' }]
+        : [{ key: 'top', label: 'Anchor Top' }, { key: 'bottom', label: 'Matching Bottoms' }, { key: 'footwear', label: 'Footwear' }, { key: 'accessory', label: 'Accessory' }];
+
+      const slots = blueprint.map(bp => {
+        const defSize = bp.key === 'footwear' ? '42' : bp.key === 'accessory' ? 'One Size' : 'M';
+        if (bp.key === anchor.slot) {
+          return { ...bp, isAnchor: true, item: scoreProduct(anchor), alts: [scoreProduct(anchor)], idx: 0, size: defSize };
+        }
+        const alts = state.catalog
+          .filter(c => c.slot === bp.key && c.id !== anchor.id)
+          .map(scoreProduct)
+          .sort((a, b) => b.matchPct - a.matchPct)
+          .slice(0, 8);
+        return { ...bp, isAnchor: false, item: alts[0] || scoreProduct(anchor), alts, idx: 0, size: defSize };
+      });
+
+      state.look = { anchorId: anchor.id, slots };
+      if (navigate) switchStage(2);
+      else renderOutfitStudio();
+    }
+
+    function swapSlot(slotIdx, dir) {
+      const s = state.look.slots[slotIdx];
+      if (!s || s.isAnchor || s.alts.length <= 1) return;
+      s.idx = (s.idx + dir + s.alts.length) % s.alts.length;
+      s.item = s.alts[s.idx];
+      renderOutfitStudio();
+    }
+
+    function updateSlotSize(slotIdx, sz) {
+      if (state.look.slots[slotIdx]) state.look.slots[slotIdx].size = sz;
+    }
+
+    function shuffleLook() {
+      state.look.slots.forEach(s => {
+        if (!s.isAnchor && s.alts.length > 1) {
+          s.idx = (s.idx + 1 + Math.floor(Math.random() * (s.alts.length - 1))) % s.alts.length;
+          s.item = s.alts[s.idx];
+        }
+      });
+      renderOutfitStudio();
+      showToast('Shuffled coordinated look.');
+    }
+
+    function saveCurrentLook() {
+      if (!state.look.slots.length) return;
+      if (state.savedLooks.length >= 3) state.savedLooks.shift();
+      const snapshot = JSON.parse(JSON.stringify(state.look));
+      snapshot.name = `Look 0${state.savedLooks.length + 1} · ${state.look.slots[0].item.colorName}`;
+      state.savedLooks.push(snapshot);
+      renderOutfitStudio();
+      showToast(`Saved ${snapshot.name}.`);
+    }
+
+    function loadSavedLook(idx) {
+      if (!state.savedLooks[idx]) return;
+      state.look = JSON.parse(JSON.stringify(state.savedLooks[idx]));
+      renderOutfitStudio();
+    }
+
+    function renderOutfitStudio() {
+      const slots = state.look.slots;
+      if (!slots.length) return;
+
+      const skinHex = state.tone ? state.tone.hex : '#D7BD96';
+      const skinName = state.tone ? state.tone.season : 'Calibrated';
+
+      document.getElementById('studio-harmony-strip').innerHTML = `
+        <div class="flex items-center gap-2 pr-3 border-r border-[var(--glass-hairline)]">
+          <span class="w-8 h-8 rounded-full border border-black/10" style="background:${skinHex}"></span>
+          <div class="text-xs"><div class="font-semibold">Your Skin</div><div class="text-[10px] text-[var(--text-tertiary)]">${skinName}</div></div>
+        </div>
+        ${slots.map(s => `
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-full border border-black/10" style="background:${s.item.colorHex}"></span>
+            <div class="text-xs"><div class="font-medium">${s.item.colorName}</div><div class="text-[10px] text-[var(--text-tertiary)]">${s.label}</div></div>
+          </div>
+        `).join('')}
+      `;
+
+      const avg = Math.round(slots.reduce((sum, s) => sum + (s.item.matchPct || 90), 0) / slots.length);
+      document.getElementById('studio-cohesion-score').textContent = `${avg}%`;
+      document.getElementById('studio-theory-tag').textContent = state.tone?.undertone.includes('Warm') ? 'Analogous Warm Harmony' : 'High-Contrast Tailored';
+
+      // Saved looks tray
+      const tray = document.getElementById('saved-looks-tray');
+      if (state.savedLooks.length) {
+        tray.classList.remove('hidden');
+        document.getElementById('saved-looks-list').innerHTML = state.savedLooks.map((lk, i) => `
+          <button onclick="loadSavedLook(${i})" class="h-9 px-3.5 rounded-full ios-pill text-xs font-medium flex items-center gap-2">
+            <span class="flex -space-x-1">
+              ${lk.slots.map(s => `<span class="w-3 h-3 rounded-full border border-white/60" style="background:${s.item.colorHex}"></span>`).join('')}
+            </span>
+            <span>${lk.name}</span>
+          </button>
+        `).join('');
+      } else {
+        tray.classList.add('hidden');
+      }
+
+      document.getElementById('studio-slots-grid').innerHTML = slots.map((s, idx) => {
+        const sizes = s.key === 'footwear' ? ['40', '41', '42', '43', '44'] : s.key === 'accessory' ? ['One Size'] : ['XS', 'S', 'M', 'L', 'XL'];
+        return `
+          <div class="glass rounded-[26px] overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="px-4 py-3 flex items-center justify-between border-b border-[var(--glass-hairline)]">
+                <span class="text-[11px] font-semibold uppercase tracking-wider ${s.isAnchor ? 'text-[var(--emerald)]' : 'text-[var(--text-tertiary)]'}">${s.label}</span>
+                <span class="text-xs font-semibold">$${s.item.price}</span>
+              </div>
+              <div onclick="openProductModal('${s.item.id}')" class="p-2.5 pb-0 cursor-pointer group">
+                <div class="photo-frame shimmer aspect-[4/5] w-full rounded-[18px]">
+                  <img src="${s.item.image}" alt="${s.item.title}"
+                    onload="this.classList.add('loaded'); this.parentElement.classList.remove('shimmer')"
+                    onerror="handleImgFallback(this)"
+                    class="w-full h-full object-cover group-hover:scale-[1.03]" />
+                </div>
+              </div>
+              <div class="p-4 pb-3 space-y-2">
+                <h4 onclick="openProductModal('${s.item.id}')" class="text-sm font-medium leading-snug line-clamp-2 cursor-pointer hover:underline">${s.item.title}</h4>
+                <div class="flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                  <span class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${s.item.colorHex}"></span>
+                    ${s.item.colorName}
+                  </span>
+                  <select onchange="updateSlotSize(${idx}, this.value)" class="glass-subtle rounded-full px-2.5 py-1 text-[11px] outline-none">
+                    ${sizes.map(sz => `<option value="${sz}" ${sz === s.size ? 'selected' : ''}>Size ${sz}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="px-4 pb-4">
+              ${s.isAnchor
+                ? `<div class="h-10 rounded-full bg-[var(--emerald-soft)] text-[var(--emerald)] text-xs font-medium flex items-center justify-center">Pinned Anchor Piece</div>`
+                : `<div class="flex items-center justify-between gap-2">
+                    <button onclick="swapSlot(${idx}, -1)" class="w-10 h-10 rounded-full ios-pill flex items-center justify-center text-base" aria-label="Previous option">‹</button>
+                    <span class="font-mono-tech text-[11px] text-[var(--text-tertiary)]">${s.idx + 1} / ${s.alts.length}</span>
+                    <button onclick="swapSlot(${idx}, 1)" class="w-10 h-10 rounded-full ios-pill flex items-center justify-center text-base" aria-label="Next option">›</button>
+                  </div>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const orig = slots.reduce((sum, s) => sum + s.item.price, 0);
+      const disc = slots.length >= 3 ? orig * 0.10 : 0;
+      document.getElementById('studio-orig-total').textContent = `$${orig.toFixed(2)}`;
+      document.getElementById('studio-final-total').textContent = `$${(orig - disc).toFixed(2)}`;
+      document.getElementById('studio-savings').textContent = `Save $${disc.toFixed(2)}`;
+    }
+
+    // =========================================================================
+    // 9. FITTING BAG DRAWER, API MODAL & APPLE WALLET PASS
+    // =========================================================================
+
+    function addToBag(id, size = 'M') {
+      const raw = state.catalog.find(i => i.id === id);
+      if (!raw) return;
+      if (!state.bag.some(b => b.id === id && b.size === size)) {
+        state.bag.push({ ...raw, size });
+      }
+      updateBagBadge();
+      showToast(`Added "${raw.title}" (Size ${size}) to Fitting Bag.`);
+    }
+
+    function sendLookToBag() {
+      state.look.slots.forEach(s => {
+        if (!state.bag.some(b => b.id === s.item.id)) state.bag.push({ ...s.item, size: s.size });
+      });
+      updateBagBadge();
+      showToast('Complete look added to Fitting Bag.');
+    }
+
+    function removeFromBag(idx) {
+      state.bag.splice(idx, 1);
+      updateBagBadge();
+      renderBagDrawer();
+    }
+
+    function updateBagBadge() {
+      document.getElementById('bag-count-badge').textContent = state.bag.length;
+    }
+
+    function openBagDrawer() {
+      renderBagDrawer();
+      document.getElementById('drawer-bag').classList.remove('hidden');
+    }
+
+    function closeBagDrawer() { document.getElementById('drawer-bag').classList.add('hidden'); }
+
+    function renderBagDrawer() {
+      document.getElementById('bag-drawer-subtitle').textContent = `${state.bag.length} item${state.bag.length === 1 ? '' : 's'} selected`;
+      const container = document.getElementById('bag-items-list');
+      if (!state.bag.length) {
+        container.innerHTML = `<div class="text-center py-14 text-sm text-[var(--text-tertiary)]">Your Fitting Bag is empty. Inspect any garment or build an outfit to begin.</div>`;
+        document.getElementById('bag-subtotal').textContent = '$0.00';
+        return;
+      }
+      container.innerHTML = state.bag.map((item, idx) => `
+        <div class="glass-subtle rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${item.image}" alt="${item.title}" onerror="handleImgFallback(this)" class="w-14 h-16 rounded-xl object-cover bg-[var(--photo-canvas)] shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-medium truncate">${item.title}</div>
+              <div class="text-[11px] text-[var(--text-secondary)]">Size ${item.size} · ${item.colorName}</div>
+              <div class="font-mono-tech text-[10px] text-[var(--text-tertiary)] mt-0.5">${item.rack}</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0 space-y-1.5">
+            <div class="text-xs font-semibold">$${item.price}</div>
+            <button onclick="removeFromBag(${idx})" class="text-[11px] text-[var(--rose)] hover:underline">Remove</button>
+          </div>
+        </div>
+      `).join('');
+
+      const sub = state.bag.reduce((s, i) => s + i.price, 0);
+      document.getElementById('bag-subtotal').textContent = `$${sub.toFixed(2)}`;
+    }
+
+    function openApiModal() {
+      document.getElementById('api-custom-url').value = localStorage.getItem('atelier_api_url') || '';
+      document.getElementById('api-custom-key').value = localStorage.getItem('atelier_api_key') || '';
+      document.getElementById('modal-api').classList.remove('hidden');
+    }
+    function closeApiModal() { document.getElementById('modal-api').classList.add('hidden'); }
+
+    function togglePlatziFeed() {
+      state.platziEnabled = !state.platziEnabled;
+      const btn = document.getElementById('btn-platzi-toggle');
+      btn.textContent = state.platziEnabled ? 'On' : 'Off';
+      btn.classList.toggle('active', state.platziEnabled);
+      loadAllFeeds();
+      showToast(state.platziEnabled ? 'Platzi Fake Store feed enabled.' : 'Platzi feed disabled.');
+    }
+
+    async function saveApiSettings() {
+      const url = document.getElementById('api-custom-url').value.trim();
+      const key = document.getElementById('api-custom-key').value.trim();
+      localStorage.setItem('atelier_api_url', url);
+      localStorage.setItem('atelier_api_key', key);
+      if (!url) { closeApiModal(); showToast('Active public feeds & Floor Rack synced.'); return; }
+      try {
+        const res = await fetch(url, { headers: key ? { 'X-RapidAPI-Key': key } : {} });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        closeApiModal();
+        showToast('Custom RapidAPI feed connected.');
+      } catch (e) {
+        showToast(`Feed check failed (${e.message}). Active feeds preserved.`);
+      }
+    }
+
+    function openWalletPass(source) {
+      closeBagDrawer();
+      const items = source === 'bag' && state.bag.length
+        ? state.bag
+        : state.look.slots.length ? state.look.slots.map(s => ({ ...s.item, size: s.size })) : state.bag;
+
+      if (!items.length) {
+        showToast('Add items or build an outfit to reserve a Fitting Room.');
+        return;
+      }
+
+      state.activePassItems = items;
+      const code = 'ATL-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      const orig = items.reduce((s, i) => s + i.price, 0);
+      const total = items.length >= 3 ? orig * 0.9 : orig;
+
+      document.getElementById('pass-season').textContent = state.tone ? state.tone.season : 'Curated';
+      document.getElementById('pass-total').textContent = `$${total.toFixed(2)}`;
+      document.getElementById('pass-code').textContent = code;
+      document.getElementById('pass-items').innerHTML = items.map(i => `
+        <div class="flex items-center justify-between gap-3 bg-white/8 rounded-2xl p-2.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${i.image}" alt="${i.title}" onerror="handleImgFallback(this)" class="w-11 h-12 rounded-xl object-cover bg-white/10 shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-medium truncate">${i.title}</div>
+              <div class="font-mono-tech text-[10px] text-white/60">Size ${i.size || 'M'} · ${i.rack}</div>
+            </div>
+          </div>
+          <span class="text-xs font-semibold shrink-0">$${i.price}</span>
+        </div>
+      `).join('');
+
+      drawQrMatrix(document.getElementById('pass-qr'), code);
+      document.getElementById('modal-wallet').classList.remove('hidden');
+    }
+
+    function sendPassToBag() {
+      state.activePassItems.forEach(i => {
+        if (!state.bag.some(b => b.id === i.id)) state.bag.push(i);
+      });
+      updateBagBadge();
+      showToast('All pass items saved to Fitting Bag.');
+    }
+
+    function closeWalletPass() { document.getElementById('modal-wallet').classList.add('hidden'); }
+
+    function drawQrMatrix(canvas, seed) {
+      const ctx = canvas.getContext('2d');
+      const sz = canvas.width, n = 15, cell = sz / n;
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, sz, sz);
+      ctx.fillStyle = '#181B22';
+      let h = 2166136261;
+      for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+
+      const finder = (gx, gy) => {
+        ctx.fillRect(gx * cell, gy * cell, 4 * cell, 4 * cell);
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect((gx + 0.7) * cell, (gy + 0.7) * cell, 2.6 * cell, 2.6 * cell);
+        ctx.fillStyle = '#181B22'; ctx.fillRect((gx + 1.3) * cell, (gy + 1.3) * cell, 1.4 * cell, 1.4 * cell);
+      };
+      finder(1, 1); finder(10, 1); finder(1, 10);
+
+      for (let y = 1; y < n - 1; y++) {
+        for (let x = 1; x < n - 1; x++) {
+          if ((x < 5 && y < 5) || (x > 9 && y < 5) || (x < 5 && y > 9)) continue;
+          h = Math.imul(h ^ (x * 31 + y * 17), 16777619);
+          if ((h >>> 0) % 2 === 0) ctx.fillRect(x * cell, y * cell, cell - 0.4, cell - 0.4);
+        }
+      }
+    }
+
+    // Keyboard Escape to dismiss modals/drawers
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeProductModal();
+        closeBagDrawer();
+        closeApiModal();
+        closeWalletPass();
+      }
+    });
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCalibrationPresets();
+      renderIntakePills();
+      applyCalibrationPreset('p3', false);
+      switchStage(0);
+      initVisionEngine();
+      loadAllFeeds();
+    });
+  </script>
+</body>
+</html>
